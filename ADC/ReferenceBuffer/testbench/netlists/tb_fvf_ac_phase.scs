@@ -1,0 +1,50 @@
+// FVF AC Analysis for Phase Margin
+// Purpose: Measure phase margin and stability
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include FVF subcircuit
+include "fvf_only.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vin_dc=0.06
+// Target: VOUT = 0.7V ± 30mV
+// Found via DC sweep: VIN_DC = 0.06V gives VOUT = 0.7241V ✅
+parameters w_pmos=600u l_pmos=2.0u ibias=1.5m w_m3=800u l_m3=2.0u
+parameters cload=50p  // CDAC + routing capacitance
+parameters cdecap=5p  // Local decoupling capacitor
+parameters vin_ac=1m  // AC excitation amplitude
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Input: DC + AC for small-signal analysis
+// Use same syntax as PSRR testbench: type=dc ac=value
+// PSRR uses: VDD (vdd 0) vsource dc=vdd_nom type=dc ac=vdd_ripple
+VIN (vin 0) vsource dc=vin_dc type=dc ac=0.001
+
+// Flipped Voltage Follower
+XFVF (vout vin vdd vss) fvf_only \
+    w_pmos=w_pmos l_pmos=l_pmos ibias=ibias
+
+// Load capacitance (CDAC + routing)
+C_LOAD (vout 0) capacitor c=cload
+
+// Local decoupling capacitor
+C_DECOUPLE (vout 0) capacitor c=cdecap
+
+// Measurement resistor
+R_MEAS (vout 0) resistor r=1Meg
+
+// AC Analysis: Frequency response for phase margin
+ac ac start=1k stop=10G dec=100
+
+// Save outputs
+save vin vout vy
+save XFVF.M2:gm XFVF.M2:gds XFVF.M3:gm XFVF.M3:gds

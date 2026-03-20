@@ -1,0 +1,21 @@
+simulator lang=spectre
+ahdl_include "../../veriloga/vco_crosscoupled_gm_va.va"
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmvar
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmvar_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfind
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rtmom
+parameters vdd=1.2 vctrl=0.6 vcm=0.6
+VDD (vdd 0) vsource dc=vdd type=dc
+VCTRL (vctrl 0) vsource dc=vctrl type=dc
+VCM (vcm 0) vsource dc=vcm type=dc
+include "../../schematic/VCO_schematic_step2_fullmos.scs"
+ic voutp=0.61 voutn=0.59
+tran tran stop=80n start=0 step=2p
+save voutp voutn
+save MN1:vgs MN1:vds MN1:vdsat MN1:gm MN1:gds
+save MN2:vgs MN2:vds MN2:vdsat MN2:gm MN2:gds
+save MP1:vgs MP1:vds MP1:vdsat MP1:gm MP1:gds
+save MP2:vgs MP2:vds MP2:vdsat MP2:gm MP2:gds

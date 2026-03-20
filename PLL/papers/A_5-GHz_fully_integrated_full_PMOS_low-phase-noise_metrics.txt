@@ -1,0 +1,32 @@
+=== Extracted Metrics ===
+power_mw: 13.5
+freq_ghz: 5.68
+
+=== First 2000 chars of text (for manual review) ===
+IEEEJOURNALOFSOLID-STATECIRCUITS,VOL.40,NO.10,OCTOBER2005 2087
+A 5-GHz Fully Integrated Full PMOS
+Low-Phase-Noise LC VCO
+Giuseppe De Astis, Member, IEEE, David Cordeau, Member, IEEE, Jean-Marie Paillot, Member, IEEE, and
+Lucian Dascalescu, Senior Member, IEEE
+Abstract—A5-GHzfullyintegrated,fullPMOS,low-phase-noise inordertoreducephasenoise.Unfortunately,theintegrationof
+andlow-powerdifferentialvoltage-controlledoscillator(VCO)is ahigh- LCtankisnoteasybecauseofthemediumresistivity
+presented. This circuit is implemented in a 0.35- m four-metal ofSiliconsubstrate( cm).Inthesameway,thismodel
+BiCMOSSiGeprocess.At2.7-Vpowersupplyvoltageandatotal
+recommendstomaximize thedissipatedpower intheresistive
+powerdissipationofonly13.5mW,theproposedVCOfeaturesa
+part of the resonator, which is related to the added power of
+worstcasephasenoiseof 97dBc/Hzand 117dBc/Hzat100kHz
+and1MHzfrequencyoffset,respectively.Theoscillatoristuned the oscillator amplifier [2]. In other words, the voltage swing
+from5.13to5.68GHzwithatuningvoltagevaryingfrom0to2.7V. across the resonator needs to be maximized, without entering
+Index Terms—Cyclostationary noise, design method, phase the triode region of the MOS transistor. However, in most
+noise, PMOS, symmetric center-tapped inductor, varactors, cases, the dominant noise contributor in oscillators or VCOs
+voltage-controlledoscillator(VCO). is the collector shot noise for bipolar transistors and channel
+noise for CMOS transistors [3], [4]. These cyclostationary
+noise sources have been related to waveform signals. Indeed,
+I. INTRODUCTION
+according to the linear time-varying phase noise theory of
+INCREASINGpressureforlowerpower,higherintegration,
+Hajimiri [5], the total single sideband phase noise spectral
+andlowercostinthemobilecommunicationmarketwill,in density in dBc/Hz due to one current noise source on one
+thenearfuture,driveindustryto“on-chip”solutions.Thiswill node of the circuit at an offset frequency is given by
+be made possible by the continuous 

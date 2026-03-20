@@ -1,0 +1,26 @@
+// Differential SAR ADC: ideal behavioral, no transistors
+// vdiff = vinp - vinn - (2*code/4095-1)*Vref, comparator: vdiff > 0
+
+simulator lang=spectre
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+
+ahdl_include "../veriloga/sar_diff_ideal.va"
+
+parameters vdd=1.0 vss=0.0 fs=50e6 fin=11.0/128.0*50e6
+parameters vref_ideal=0.9 vin_diff_amp=0.4 vcm=0.5
+
+VDD (vdd 0) vsource dc=vdd
+VSS (vss 0) vsource dc=vss
+VCLK (clk 0) vsource type=pulse val0=0 val1=vdd period=1/fs rise=10p fall=10p width=0.5/fs
+
+// Differential sine: vinp = vcm + amp/2*sin, vinn = vcm - amp/2*sin  => diff = amp*sin
+VINP (vinp 0) vsource type=sine dc=vcm ampl=vin_diff_amp/2 freq=fin phase=0
+VINN (vinn 0) vsource type=sine dc=vcm ampl=-vin_diff_amp/2 freq=fin phase=0
+
+VREF (vref 0) vsource dc=vref_ideal
+
+XSAR (clk vinp vinn vref code_out conv_done conv_edge) sar_diff_ideal Vdd=vdd T_sample=1/fs
+
+tran tran stop=128/fs start=0 step=1p
+
+save vinp vinn vref code_out conv_done conv_edge clk

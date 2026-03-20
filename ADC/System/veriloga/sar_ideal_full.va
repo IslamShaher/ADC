@@ -1,0 +1,129 @@
+// Fully IDEAL SAR: samples vin, uses ideal DAC residual for comparison.
+// No CDAC needed - computes code directly. For 9+ ENOB verification.
+`include "disciplines.vams"
+`include "constants.vams"
+
+module sar_ideal_full(clk, vin, vref, v_top, sample_sw, dac_b0, dac_b1, dac_b2, dac_b3,
+    dac_b4, dac_b5, dac_b6, dac_b7, dac_b8, dac_b9, dac_b10, dac_b11,
+    dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5,
+    dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11,
+    code_out);
+
+    input clk, vin, vref;
+    inout v_top;
+    output sample_sw;
+    output dac_b0, dac_b1, dac_b2, dac_b3, dac_b4, dac_b5, dac_b6, dac_b7;
+    output dac_b8, dac_b9, dac_b10, dac_b11;
+    output dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5;
+    output dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11;
+    output code_out;
+
+    electrical clk, vin, vref, v_top;
+    electrical sample_sw, code_out;
+    electrical dac_b0, dac_b1, dac_b2, dac_b3, dac_b4, dac_b5, dac_b6, dac_b7;
+    electrical dac_b8, dac_b9, dac_b10, dac_b11;
+    electrical dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5;
+    electrical dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11;
+
+    parameter real Vdd = 1.0;
+    parameter real T_sample = 20e-9;
+    parameter real part_dur = T_sample/13.0;
+
+    integer part, half, last_p, last_h;
+    integer b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11;
+    integer step, j;
+    real t_start, phase_t, code_r, V_samp;
+    real d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11;
+    real code_val, residual;
+
+    analog begin
+        @(initial_step) begin
+            last_p = 0; last_h = 0;
+            b0=0;b1=0;b2=0;b3=0;b4=0;b5=0;b6=0;b7=0;b8=0;b9=0;b10=0;b11=0;
+            d0=0;d1=0;d2=0;d3=0;d4=0;d5=0;d6=0;d7=0;d8=0;d9=0;d10=0;d11=0;
+            code_r = 0; V_samp = 0; t_start = 0;
+        end
+        @(cross(V(clk) - 0.5*Vdd, +1)) begin
+            V_samp = V(vin);
+            b0=0;b1=0;b2=0;b3=0;b4=0;b5=0;b6=0;b7=0;b8=0;b9=0;b10=0;b11=0;
+            t_start = $abstime;
+        end
+
+        phase_t = $abstime - t_start;
+        part = 1 + floor(phase_t / part_dur);
+        if (part > 13) part = 13;
+        half = (phase_t - (part-1)*part_dur) < (part_dur/2) ? 1 : 2;
+
+        if (part == 1) begin
+            d0=0;d1=0;d2=0;d3=0;d4=0;d5=0;d6=0;d7=0;d8=0;d9=0;d10=0;d11=0;
+        end
+
+        if (part >= 3 && part <= 13 && last_p == part - 1) begin
+            step = part - 3;
+            if (step < 0) step = 0;
+            if (step > 11) step = 11;
+            j = 11 - step;
+            code_val = (b11*2048.0 + b10*1024 + b9*512 + b8*256 + b7*128 + b6*64 +
+                       b5*32 + b4*16 + b3*8 + b2*4 + b1*2 + b0);
+            case (j)
+                0: code_val = code_val + 1;
+                1: code_val = code_val + 2;
+                2: code_val = code_val + 4;
+                3: code_val = code_val + 8;
+                4: code_val = code_val + 16;
+                5: code_val = code_val + 32;
+                6: code_val = code_val + 64;
+                7: code_val = code_val + 128;
+                8: code_val = code_val + 256;
+                9: code_val = code_val + 512;
+                10: code_val = code_val + 1024;
+                11: code_val = code_val + 2048;
+                default: code_val = code_val + 1;
+            endcase
+            residual = V_samp - (code_val/4095.0)*V(vref);
+            if (residual > 0) begin
+                if (j==11) b11=1; else if (j==10) b10=1; else if (j==9) b9=1;
+                else if (j==8) b8=1; else if (j==7) b7=1; else if (j==6) b6=1;
+                else if (j==5) b5=1; else if (j==4) b4=1; else if (j==3) b3=1;
+                else if (j==2) b2=1; else if (j==1) b1=1; else b0=1;
+            end
+        end
+
+        if (part >= 2 && part <= 13 && half == 1 && (last_p != part || last_h != 1)) begin
+            step = part - 2; if (step < 0) step = 0; if (step > 11) step = 11;
+            j = 11 - step;
+            d11 = (11>j) ? (b11*Vdd) : ((11==j)?Vdd:0);
+            d10 = (10>j) ? (b10*Vdd) : ((10==j)?Vdd:0);
+            d9  = (9>j)  ? (b9*Vdd)  : ((9==j)?Vdd:0);
+            d8  = (8>j)  ? (b8*Vdd)  : ((8==j)?Vdd:0);
+            d7  = (7>j)  ? (b7*Vdd)  : ((7==j)?Vdd:0);
+            d6  = (6>j)  ? (b6*Vdd)  : ((6==j)?Vdd:0);
+            d5  = (5>j)  ? (b5*Vdd)  : ((5==j)?Vdd:0);
+            d4  = (4>j)  ? (b4*Vdd)  : ((4==j)?Vdd:0);
+            d3  = (3>j)  ? (b3*Vdd)  : ((3==j)?Vdd:0);
+            d2  = (2>j)  ? (b2*Vdd)  : ((2==j)?Vdd:0);
+            d1  = (1>j)  ? (b1*Vdd)  : ((1==j)?Vdd:0);
+            d0  = (0>j)  ? (b0*Vdd)  : ((0==j)?Vdd:0);
+        end
+
+        if (part == 13 && half == 2)
+            code_r = (b11*2048 + b10*1024 + b9*512 + b8*256 + b7*128 + b6*64 +
+                      b5*32 + b4*16 + b3*8 + b2*4 + b1*2 + b0) / 4095.0 * Vdd;
+
+        last_p = part; last_h = half;
+
+        if (part == 1 && half == 1)
+            I(v_top) <+ (V(vin) - V(v_top)) / 1e-9;
+        else
+            I(v_top) <+ (V_samp - ((d11*2048+d10*1024+d9*512+d8*256+d7*128+d6*64+d5*32+d4*16+d3*8+d2*4+d1*2+d0)/4095.0)*V(vref) - V(v_top)) / 1e-9;
+
+        V(sample_sw) <+ (part == 1 && half == 1) ? Vdd : 0;
+        V(dac_b0)<+d0; V(dac_b1)<+d1; V(dac_b2)<+d2; V(dac_b3)<+d3;
+        V(dac_b4)<+d4; V(dac_b5)<+d5; V(dac_b6)<+d6; V(dac_b7)<+d7;
+        V(dac_b8)<+d8; V(dac_b9)<+d9; V(dac_b10)<+d10; V(dac_b11)<+d11;
+        V(dac_b_bar0)<+d0; V(dac_b_bar1)<+d1; V(dac_b_bar2)<+d2; V(dac_b_bar3)<+d3;
+        V(dac_b_bar4)<+d4; V(dac_b_bar5)<+d5; V(dac_b_bar6)<+d6; V(dac_b_bar7)<+d7;
+        V(dac_b_bar8)<+d8; V(dac_b_bar9)<+d9; V(dac_b_bar10)<+d10; V(dac_b_bar11)<+d11;
+        V(code_out) <+ code_r;
+    end
+endmodule

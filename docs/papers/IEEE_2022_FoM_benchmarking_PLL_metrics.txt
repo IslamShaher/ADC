@@ -1,0 +1,36 @@
+=== Extracted Metrics ===
+jitter_fs: 570.0
+power_mw: 1.0
+freq_ghz: 5.3
+spur_dbc: 51.0
+tech_node: 32nm
+
+=== First 2000 chars of text (for manual review) ===
+Received6July2022,accepted29July2022,dateofpublication1August2022,dateofcurrentversion5August2022.
+DigitalObjectIdentifier10.1109/ACCESS.2022.3195687
+Benchmark Figure of Merit Extensions for Low
+Jitter Phase Locked Loops Inspired
+by New PLL Architectures
+WOORHAMBAE ,(Member,IEEE)
+DepartmentofElectricalEngineeringandComputerSciences,UniversityofCaliforniaatBerkeley,Berkeley,CA94720,USA
+AyarLabs,SantaClara,CA95054,USA
+e-mail:wrbae@eecs.berkeley.edu
+ABSTRACT A conventional figure-of-merit (FOM) for a phase-locked loop (PLL) has served as the
+most powerful indicator to compare and to normalize performance of different PLL designs. Simply, the
+conventionalFOMisbasedonthejitter-powertrade-off.Withafewassumptions,theoretically,itprovides
+a fair comparison. However, as the PLL design techniques have advanced, the assumptions have started
+breaking.Also,itmissesperformanceimpactsfromsomeotherimportantfactorsotherthanthejitterand
+thepower.Asaresult,itisexpectedthattheperformancecomparisonwiththeconventionalFOMisnotfair
+enoughforsomecases.Thisworkreviewsthestate-of-the-artPLLdesigntechniquesandinvestigateshow
+thosetechniquesconflictwiththeassumptionsoftheconventionalFOM.Inaddition,alternateFOMswhich
+complement the conventional FOM are discussed. To capture complex cross-correlation between various
+factors,theproposedmethodologyistofindacorrelationbetweentheconventionalFOMandotherfactors
+fromextensiveperformancesurveys,alongwithquantitativeanalyses.
+INDEXTERMS All-digitalPLL,clock-multiplyingDLL,figure-of-merit,injection-lockedPLL,jitter,PLL,
+sub-samplingPLL.
+I. INTRODUCTION of frequency range, while the PLL loop bandwidth locates
+Figure-of-merit, FOM, is widely used in various fields of within the range. In fact, FOM is based on the following
+J
+engineering, to evaluate the performance of a design and assumptions:
+toprovideafaircomparisonbetweendifferentdesignswith 1.referenceclockphasenoiseisnegligible,
+a single number. Ever since the FOM of a phase-locked 2. the PLL phase nois

@@ -1,0 +1,10 @@
+Reference Buffer Settling Time Measurements
+======================================================================
+
+Initial value: 0.999102 V
+Final value: 0.820108 V
+Step size: 0.178994 V
+Settling time (0.1%): 9.720 ns
+
+Target: < 1 ns
+Status: FAIL (or not reached)

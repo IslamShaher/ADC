@@ -1,0 +1,24 @@
+// CP+LF Integrated - Tier 4 Testbench
+// Purpose: CP+LF with ideal PFD proxy; closed-loop behavior
+// Target: Integrated jitter ≤25 fs; spur level (framework)
+// Simplified: CP (pulse) drives LF; transient verifies chain
+// Circuit: PLL/LoopFilter/circuit/lf_passive.scs
+
+simulator lang=spectre
+
+include "lf_passive.scs"
+
+parameters icp=100u c1=20p c2=2p r1=16k
+
+VDD (vdd 0) vsource dc=1.0 type=dc
+
+// CP output = LF input (cp_out) - pulse simulates PFD+CP
+ICP (vdd cp_out) isource dc=0 type=pulse val0=0 val1=icp rise=100p fall=100p width=10n period=100n delay=1n
+
+// Loop filter (type-II: out=cp_out)
+X1 (cp_out 0) lf_passive r1=r1 c1=c1 c2=c2
+Valias (cp_out vtune) vsource dc=0 type=dc
+
+tran tran stop=200n start=0 step=500p
+
+save vtune cp_out

@@ -1,0 +1,34 @@
+HEADER
+"PSFversion" "1.00"
+"Log Generator" "drlLog rev. 1.0"
+"Log Time Stamp" "Wed Mar 18 01:41:45 2026"
+"simulator" "spectre"
+"version" "7.1.1.187.isr11"
+"date" "1:41:45 AM, Wed Mar 18, 2026"
+"design" "// WLAN-oriented differential ideal SAR with real NMOS-only sampling switch."
+"signalNameType" "spectre"
+"measdgt" 0
+"ingold" 2
+"sst2usecolon" 0
+TYPE
+"analysisInst" STRUCT(
+"analysisType" STRING *
+"dataFile" STRING *
+"format" STRING *
+"parent" STRING *
+"sweepVariable" ARRAY ( * ) STRING *
+"description" STRING *
+)
+VALUE
+"tran-tran" "analysisInst" (
+"tran"
+"tran.tran"
+"PSF"
+""
+("time")
+"Transient Analysis `tran': time = (0 s -> 2 us)"
+) PROP(
+"data_type" "swept_scalar"
+)
+
+END

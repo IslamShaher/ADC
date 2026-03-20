@@ -1,0 +1,23 @@
+// VCO Testbench: Supply pushing - f vs Vdd, Kvdd
+// Includes VCO schematic. Target: Kvdd < 50 MHz/V
+
+simulator lang=spectre
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmvar
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmvar_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfind
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rtmom
+
+parameters vctrl=0.6 vcm=0.4 var_c=53f
+VDD (vdd 0) vsource dc=1.32 type=dc
+VCTRL (vctrl 0) vsource dc=vctrl type=dc
+VCM (vcm 0) vsource dc=vcm type=dc
+
+include "../../schematic/VCO_schematic.scs"
+
+ic voutp=0.4 voutn=0.4
+tran tran stop=80n start=0 step=2p
+save voutp voutn vctrl vdd
+save MP1:ids MP2:ids MN1:ids MN2:ids

@@ -1,0 +1,31 @@
+// Loop Filter Transfer Function - Tier 1 Connectivity Testbench
+// Purpose: Verify LF connected; measure Z(s) = Vtune/Iin; poles/zeros present
+// Target: Z(s) measurable; no open/short; ωz ≈ 500 kHz, ωp2 ≈ 5 MHz
+// Uses ideal R, C (no PDK) - values from LOOP_FILTER_AND_CHARGE_PUMP_DESIGN.md
+
+simulator lang=spectre
+
+// No PDK required - ideal Spectre primitives
+// (Add PDK include here when using MIM/MOM caps for real design)
+
+parameters c1=20p c2=2p r1=16k
+parameters itran=100n
+
+// Voltage source: dc=vdc, mag=ac_amp for AC; pulse for transient (filter integration check)
+parameters ac_amp=1m vdc=0
+VDRV (vtune 0) vsource dc=vdc mag=ac_amp type=pulse val0=0 val1=ac_amp rise=1n fall=1n width=500n period=1u
+
+// 3rd-order type-II: vtune --[R1]--[C1]-- gnd; vtune --[C2]-- gnd
+// Z(s)=(1+sR1C1)/(s(C1+C2)(1+s*R1*Cpar)); fz~497kHz, fp2~5.4MHz
+R1 (vtune n1) resistor r=r1
+C1 (n1 0) capacitor c=c1
+C2 (vtune 0) capacitor c=c2
+
+// Transient: current step -> voltage ramp verifies filter connected and integrates
+tran tran stop=500n start=0 step=1n
+
+// AC: Z(s) = Vtune/Iin; expected slopes: -20 dB/dec (f<fz), 0 dB/dec (fz<f<fp2), -20 dB/dec (f>fp2)
+// fz=1/(2*pi*R1*C1)~497kHz; fp2~5.4MHz (design doc)
+ac ac start=100 stop=100Meg dec=50
+
+save vtune VDRV:p

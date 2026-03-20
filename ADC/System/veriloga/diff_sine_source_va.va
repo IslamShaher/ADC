@@ -1,0 +1,21 @@
+// Differential sine source: vinp = vcm + amp/2*sin(2*pi*f*t), vinn = vcm - amp/2*sin(2*pi*f*t)
+// Avoids Spectre vsource phase/ampl issues; guarantees true differential.
+
+`include "disciplines.vams"
+`include "constants.vams"
+
+module diff_sine_source_va(vinp, vinn);
+
+    output vinp, vinn;
+
+    electrical vinp, vinn;
+
+    parameter real vcm = 0.5;
+    parameter real ampl = 0.2;  // half of differential peak-to-peak (diff_pp = 2*ampl)
+    parameter real freq = 1.0;
+
+    analog begin
+        V(vinp) <+ vcm + ampl * sin(2.0 * 3.14159265358979 * freq * $abstime);
+        V(vinn) <+ vcm - ampl * sin(2.0 * 3.14159265358979 * freq * $abstime);
+    end
+endmodule

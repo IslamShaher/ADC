@@ -1,0 +1,65 @@
+// CDAC Capacitor Matching Testbench
+// Purpose: Measure capacitor mismatch by applying known inputs
+// Target: < 0.1% matching for 11-bit accuracy
+// Method: Apply known input voltages, measure output, extract mismatch
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfrtmom
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_mim
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vrefp=1.0 vrefn=0.0 vcm=0.5
+parameters cu=8f c_msb=256f c_lsb=512f c_bridge=8f
+parameters r_switch=100
+// Add mismatch parameters for Monte Carlo
+parameters mismatch_msb=0.001 mismatch_lsb=0.001 mismatch_bridge=0.001
+
+// Supply and references
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+VREFP (vrefp 0) vsource dc=vrefp type=dc
+VREFN (vrefn 0) vsource dc=vrefn type=dc
+VCM (vcm 0) vsource dc=vcm type=dc
+
+// Test input voltages (sweep for matching characterization)
+// Apply different input levels to measure capacitor ratios
+VINP (vinp 0) vsource dc=vcm type=dc
+VINN (vinn 0) vsource dc=vcm type=dc
+
+// CDAC with mismatch (modeled as parameter variation)
+// Positive Side
+C_MSB_P (voutp vcmp_p) capacitor c=c_msb*(1+mismatch_msb)
+C_BRIDGE_P (vcmp_p vcmp_p_lsb) capacitor c=c_bridge*(1+mismatch_bridge)
+C_LSB_P (vcmp_p_lsb vcm) capacitor c=c_lsb*(1+mismatch_lsb)
+
+// Negative Side (symmetric)
+C_MSB_N (voutn vcmp_n) capacitor c=c_msb*(1-mismatch_msb)
+C_BRIDGE_N (vcmp_n vcmp_n_lsb) capacitor c=c_bridge*(1-mismatch_bridge)
+C_LSB_N (vcmp_n_lsb vcm) capacitor c=c_lsb*(1-mismatch_lsb)
+
+// Sampling switches
+R_SW_P1 (vinp voutp) resistor r=r_switch
+R_SW_N1 (vinn voutn) resistor r=r_switch
+
+// Reference switches
+R_SW_P2 (vrefp voutp) resistor r=1Meg
+R_SW_N2 (vrefn voutn) resistor r=1Meg
+
+// Output load
+C_LOAD_P (vcmp_p 0) capacitor c=50f
+C_LOAD_N (vcmp_n 0) capacitor c=50f
+
+// Measurement
+R_MEAS_P (vcmp_p 0) resistor r=1Meg
+R_MEAS_N (vcmp_n 0) resistor r=1Meg
+
+// Analysis: DC sweep of input to measure matching
+dc dc dev=VINP type=dc start=0.0 stop=1.0 step=0.01
+
+// Save outputs
+save voutp voutn vcmp_p vcmp_n vinp vinn
+save vrefp vrefn vcm

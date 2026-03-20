@@ -1,0 +1,19 @@
+// Charge Pump Noise - Tier 3 Testbench
+// Purpose: Output current/voltage noise PSD
+// Target: CP+LF contribute ≤25 fs rms to PLL jitter
+// Ideal CP: Rout (resistor) contributes thermal noise; real CP adds current noise
+
+simulator lang=spectre
+
+parameters icp=100u rout=2Meg vac=1
+
+VDD (vdd 0) vsource dc=1.0 type=dc
+I_CP (vdd vtune) isource dc=icp type=dc
+// AC magnitude: ac=vac (1V); Spectre 7.1 may ignore ac; try mag=vac if supported
+VAC (vtune 0) vsource dc=0.75 ac=vac mag=vac type=dc
+R_OUT (vtune 0) resistor r=rout
+
+// AC + noise: R_OUT thermal noise appears at vtune
+ac ac start=1 stop=20Meg dec=50
+
+save vtune

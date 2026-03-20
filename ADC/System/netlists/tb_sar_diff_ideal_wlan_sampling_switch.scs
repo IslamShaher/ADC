@@ -1,0 +1,51 @@
+// WLAN-oriented differential ideal SAR with real NMOS-only sampling switch.
+// Per-channel setup for a 16-way TI ADC: fs = 1280 MS/s / 16 = 80 MS/s.
+// DAC/reference bit switching stays ideal. Sampling switch uses minimum L and segmented sizing.
+
+simulator lang=spectre
+
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_lvt
+include "../cdac_12bit_diff_vcres.cir"
+
+ahdl_include "../veriloga/sar_diff_phase_event_tg.va"
+
+parameters vdd=1.0 vss=0.0 fs=1280e6/16 fin=255.0/64.0*(1280e6/16)
+parameters vref_ideal=0.9 vin_diff_amp=0.8548 vcm=0.45 vgate_boot=1.6
+parameters w_samp_unit=1u m_samp=8 l_samp=65n cu=2f ron_bp=5 roff_bp=100e3 ron_samp=5 roff_samp=100e3 n_fft_cycles=64 n_settle_cycles=16
+
+VDD (vdd 0) vsource dc=vdd
+VSS (vss 0) vsource dc=vss
+VCLK (clk 0) vsource type=pulse val0=0 val1=vdd period=1/fs rise=5p fall=5p width=0.5/fs
+
+VINP (vinp 0) vsource type=sine dc=vcm ampl=vin_diff_amp/2 freq=fin phase=0
+VINN (vinn 0) vsource type=sine dc=vcm ampl=-vin_diff_amp/2 freq=fin phase=0
+VREF (vref 0) vsource dc=vref_ideal
+
+// Minimum-length core NMOS sampling switch, segmented using multiplier m_samp.
+// Using lower vcm improves NMOS sampling headroom near full-scale input swing.
+MN_SAMP_P (v_top_p sample_sw vinp vss) nch l=l_samp w=w_samp_unit m=m_samp
+MN_SAMP_N (v_top_n sample_sw vinn vss) nch l=l_samp w=w_samp_unit m=m_samp
+
+XSAR (clk vref v_top_p v_top_n sample_sw sample_sw_bar \
+  dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11 \
+  dac_b_bar0 dac_b_bar1 dac_b_bar2 dac_b_bar3 dac_b_bar4 dac_b_bar5 \
+  dac_b_bar6 dac_b_bar7 dac_b_bar8 dac_b_bar9 dac_b_bar10 dac_b_bar11 \
+  code_out) sar_diff_phase_event_tg Vdd=vdd Vsample_hi=vgate_boot
+
+XCDAC (v_top_p v_top_n vref vdd vss \
+  dac_b0 dac_b_bar0 dac_b1 dac_b_bar1 dac_b2 dac_b_bar2 dac_b3 dac_b_bar3 \
+  dac_b4 dac_b_bar4 dac_b5 dac_b_bar5 dac_b6 dac_b_bar6 dac_b7 dac_b_bar7 \
+  dac_b8 dac_b_bar8 dac_b9 dac_b_bar9 dac_b10 dac_b_bar10 dac_b11 dac_b_bar11) \
+  cdac_12bit_diff_vcres cu=cu ron=ron_bp roff=roff_bp
+
+R_LEAK_P (v_top_p 0) resistor r=10Meg
+R_LEAK_N (v_top_n 0) resistor r=10Meg
+
+tran tran stop=(n_fft_cycles+n_settle_cycles)/fs start=0 step=1p maxstep=2p errpreset=liberal
+
+save vinp vinn vref v_top_p v_top_n sample_sw sample_sw_bar code_out clk
+save dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11
+save dac_b_bar0 dac_b_bar1 dac_b_bar2 dac_b_bar3 dac_b_bar4 dac_b_bar5 dac_b_bar6 dac_b_bar7 dac_b_bar8 dac_b_bar9 dac_b_bar10 dac_b_bar11

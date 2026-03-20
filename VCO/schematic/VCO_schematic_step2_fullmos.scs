@@ -1,0 +1,17 @@
+// Incremental restore step-2:
+// Replace PMOS differential pair too, yielding full kit-transistor core.
+
+parameters l_nr=2 w=10u sp=3u gd=10u
+parameters var_c=42f
+parameters w_nmos=1u l_nmos=65n m_nmos=14 w_pmos=1u l_pmos=65n m_pmos=28
+
+MP1 (voutp voutn vdd vdd) pch l=l_pmos w=w_pmos m=m_pmos sa=230n sb=230n sca=0 scb=0 scc=0
+MP2 (voutn voutp vdd vdd) pch l=l_pmos w=w_pmos m=m_pmos sa=230n sb=230n sca=0 scb=0 scc=0
+MN1 (voutp voutn 0 0) nch l=l_nmos w=w_nmos m=m_nmos sa=230n sb=230n sca=0 scb=0 scc=0
+MN2 (voutn voutp 0 0) nch l=l_nmos w=w_nmos m=m_nmos sa=230n sb=230n sca=0 scb=0 scc=0
+
+L_TANK (voutp voutn vcm) spiral_sym_mu_a nr=l_nr rad=70u w=w spacing=sp gdis=gd
+C_FIXED1 (voutp vcm 0) crtmom nv=1 nh=1 w=0.08u s=0.08u mf=1
+C_FIXED2 (voutn vcm 0) crtmom nv=1 nh=1 w=0.08u s=0.08u mf=1
+VAR1 (voutp vcm) capacitor c=var_c
+VAR2 (voutn vcm) capacitor c=var_c

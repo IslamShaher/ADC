@@ -1,0 +1,17 @@
+// VCO Schematic - VCCS-based cross-coupled LC tank
+// Replaces transistors with saturating VCCS (gm, Imax) for differential swing + large amplitude.
+// LC tank: spiral_sym_mu_a, crtmom, varactor unchanged.
+// Target: differential swing, large amplitude @ ~10 GHz
+
+parameters l_nr=2 w=10u sp=3u gd=10u
+parameters var_c=21f
+parameters gm=15m Imax=1m
+
+// Saturating cross-coupled transconductor (replaces MP1, MP2, MN1, MN2)
+XGMC (voutp voutn vdd 0) vco_crosscoupled_gm_va gm=gm Imax=Imax zero_min=1
+
+L_TANK (voutp voutn vcm) spiral_sym_mu_a nr=l_nr rad=70u w=w spacing=sp gdis=gd
+C_FIXED1 (voutp vcm 0) crtmom nv=1 nh=1 w=0.08u s=0.08u mf=1
+C_FIXED2 (voutn vcm 0) crtmom nv=1 nh=1 w=0.08u s=0.08u mf=1
+VAR1 (voutp vcm) capacitor c=var_c
+VAR2 (voutn vcm) capacitor c=var_c

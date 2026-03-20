@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title translate = "en:title">Sci-Hub: the article is not available through Sci-Hub. What can I do?</title>
+        <meta charset = "UTF-8">
+        <meta name = "viewport" content = "width=device-width">
+    </head>
+    <body>
+
+        <style>
+
+    @import url('/styles/Atkinson.css');
+    @import url('/styles/Overpass.css');
+
+    html { font-size: 12px }
+
+    @media only screen and (min-width: 1400px) { html { font-size: 13px } }
+    @media only screen and (min-width: 1600px) { html { font-size: 14px } }
+    @media only screen and (min-width: 1800px) { html { font-size: 16px } }
+    @media only screen and (min-width: 2048px) { html { font-size: 18px } }
+
+    @media only screen and (max-height: 600px) { html { font-size: 10px } }
+
+    body {font-family: 'Atkinson Hyperlegible Mono', 'Overpass Mono', monospace; background-color: white; margin: 0; padding: 0 }
+
+    a {text-decoration: none; color: #c9211e}
+
+    fixed-width {margin: 0 auto; padding: 2.33rem; max-width: 2048px; overflow-x: hidden; display: block }
+
+    .vertical,
+    row-split     { display: flex; flex-direction: column; align-items: center }
+    column-split  { display: flex; width: 100% }
+    column-center { flex-grow: 1 }
+
+    mobile-content { display: none }
+    mobile-content.wide column-split > * { margin-left: 2rem }
+    mobile-content.wide .picture { overflow: hidden; max-height: 30rem; }
+
+    block-rounded { border: dotted 2px #ccc; border-radius: 2rem; flex-grow: 1; margin: 0; place-items: center; display: grid; font-size: 1.33rem }
+    block-space   { margin-top: 3rem; display: block }
+
+    header-small  { font-size: 1.66rem; font-weight: bold; margin: 1rem; color: #c9211e}
+
+    block-rounded.info    { display: block; padding: 2.88rem; font-size: 1.22rem }
+    block-rounded.info h1 { font-size: 1.66rem; color: #333;  margin-bottom: 2rem; font-weight: bold; color: #333 }
+
+    block-date       { display: block; padding: 1rem; margin-right: 1.88rem;  max-width: fit-content; max-height: fit-content; text-align: center; color: white; border-radius: 1rem; font-size: 1.66rem; font-weight: bold; }
+
+    block-date.black { background-color: black; }
+    block-date.red   { background-color: #c9211e; }
+    block-date.white { border: dotted 2px #c9211e; background-color: white; color: #c9211e }
+
+    block-date .number { font-size: 2rem }
+
+    .yes { display: inline-block }
+    .no  { display: none }
+
+    @media only screen and (max-width: 1024px)
+    {
+        fixed-width { padding: 1.88rem }
+
+        column-split   { justify-content: space-around; align-items: center }
+        mobile-content { display: block; margin: 3rem 3rem 0 0 }
+    }
+
+    @media only screen and (max-width: 640px)
+    {
+        fixed-width { padding: 0.88rem }
+
+        mobile-content.wide { display: none }
+        mobile-content { margin-right: 0; }
+
+        block-rounded { margin: 0 1rem;  }
+    }
+
+    @media only screen and (max-width: 480px)
+    {
+        fixed-width { padding: 0 }
+    }
+
+</style>
+
+<script>
+
+    function local(id) { return document.querySelector(".messages ." + id).innerText  }
+
+</script>
+
+        <style type = "text/css">
+
+            body { background-color: #eee; }
+
+            fixed-width { width: fit-content; padding: 6rem; max-width: 800px; background-color: white; border-radius: 2rem; border: dashed 4.8rem #eee }
+            
+            .from img { border: dotted 2px #aaa; border-radius: 50%; width: 8rem }
+
+            .paper { margin: 3rem auto; width: fit-content; justify-items: left; padding: 2rem; border: dashed 2px #bbb; font-size: 1.22rem; background-color: #fafafa; }
+            .paper .title { font-size: 1.55rem; margin: 1rem 0 }
+            .paper .doi   { margin-top: 2rem }
+            .paper a { color: #777 }
+            .paper a .arrow { display: none }
+            .paper a:hover { margin-left: 0.88rem; }
+            .paper a:hover .arrow { display: inline-block }
+
+            .message { margin-left: 3rem; font-size: 1.22rem; padding: 1rem; border: 0 }
+
+            .info    { font-size: 1.22rem; border: 0; padding: 1rem 0 1rem 1rem; text-align: left; }
+            .info p  { margin:0; padding: 0 }
+            .info a  { display: inline-block; padding: 0.1rem 0.8rem; border-radius: 0.8rem;  background-color: #c9211e; color: white; font-weight: bold }
+            .info a:hover { background-color: white; border: dashed 1px #c9211e; color: #c9211e  }
+            .info b  { color: #c9211e; }
+
+            .header { color: #c9211e; font-size: 3rem; font-weight: bold; margin-top: 2rem }
+
+            .openaccess { background: white; padding: 2rem; margin: 2rem 1rem 4rem 4rem; border: dashed 1px #aaa }
+            .openaccess a { background: none; color: #c9211e; padding: 0;; }
+            .openaccess a:hover { background-color: green; color: white; border-color: green; padding: 0.1rem 0.8rem; }
+
+            .similar { margin: 8rem 2rem 8rem 6rem; display: block }
+
+            .similar .header { font-size: 3.8rem; color: #c9211e; font-weight: bold; display: grid; align-items: center; text-align: center; }
+            .similar .explanation { font-size: 1.22rem; background-color: white; border-radius: 2rem; border: dashed 2.8rem #eee; padding: 3rem 0; margin-left: 4%; text-align: center; }
+
+            .similar .columns { display: flex; flex-wrap: wrap; justify-content: center; }
+            .similar .columns div { width: 41%; max-width: 1024px; min-width: 680px; }
+
+            .similar .list {display: flex; flex-wrap: wrap; max-width: 100vw; justify-content: center;}
+
+            .similar .article {display: block; margin: 4rem 4% 0 0; width: 41%; max-width: 1024px; min-width: 640px; height: fit-content; padding: 1.23rem; border: solid 2px #eee; border-radius: 1rem; box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px; color: black; text-decoration: none; background-color: white; }
+            .similar .article .time,
+            .similar .article .geo   {color: #888; font-weight: bold; font-size: 1.23rem; width: fit-content}
+            .similar .article .title {font-size: 1.66rem; margin: 1rem 0 1rem 0}
+            .similar .article .journal {font-size: 1.33rem;}
+            .similar .article .year {font-size: 1.33rem;}
+            .similar .article .abstract {margin-top: 1.23rem; font-size: 1.22rem; text-align: justify;}
+            .similar .article:hover {border: dashed 2px #888}
+
+            @media only screen and (max-width: 1800px)
+            {
+                fixed-width { max-width: 640px; }
+            }
+
+            @media only screen and (max-width: 1600px)
+            {
+                .similar .header { margin-bottom: 3rem; }
+            }
+
+        </style>
+
+        <fixed-width>
+
+            <column-split>
+                <div class = "from"><a href = "/"><img src = "/pictures/ravenround.gif"></a></div>
+                <block-rounded class = "message" translate = "en:message">Alas, the following paper is not yet available in my database:</block-rounded>
+            </column-split>
+
+            <block-rounded class = "paper">
+
+                <div class = "title">A Tri-Band Dual-Concurrent Wi-Fi 802.11be Transceiver Achieving −46 dB TX/RX EVM Floor at 7.1 GHz for a 4 K-QAM 320 MHz Signal</div>
+
+                <div>IEEE Journal of Solid-State Circuits, 2024</div>
+
+                <div class = "abstract"></div>
+
+                <div class = "doi"><a target = "_blank" href = "//doi.org/10.1109/jssc.2024.3441858">10.1109/jssc.2024.3441858 <span class = "arrow">&rarr;</span></a></div>
+
+            </block-rounded>
+
+            <block-rounded class = "info " translate = "en:recent">The paper is recent: it was published after 2021. Recent papers are mostly unavailable since automatic download doesn't work on them.</block-rounded>
+
+            <block-rounded class = "info openaccess" style = "display:none">
+                <p><span  translate = "en:openaccess">O! According to the OpenAlex index, the paper is open access and should be accessible for free on publisher website. You can try to download it</span> <a target = "blank" href = "" translate = "en:here">here</a>. <span translate = "en:warning">But there is no guarantee, because this index often contains errors.</span></p>
+            </block-rounded>
+
+            <div class = "header" translate = "en:question">What can I do?</div>
+
+            <block-rounded class = "info">
+
+                <p translate = "en:todo">You can request such paper through <a target = "blank" href = "//sci-net.xyz/">Sci-Net platform</a>. Most papers, except some rare cases, are uploaded on request within a few minutes.</p>
+                
+                <p style = "margin-top: 2rem" translate = "en:goal">...after request is solved, the paper will become available on Sci-Hub <b>for free to everyone</b>. Therefore, by using the platform you help Sci-Hub grow and increase the amount of research papers available open access.</p>
+
+            </block-rounded>
+
+        </fixed-width>
+    
+        <div class = "similar" >
+
+            <div class = "columns">
+                <div class = "header" translate = "en:similar">similar<br>articles</div>
+
+                <div class = "explanation" translate = "en:alternatives">There are a number of similar articles that are present in Sci-Hub database. You might find them interesting</div>
+            </div>
+
+            <div class = "list">
+                <a class = "article" target = "blank" href = "/10.1109/rfic.2017.7969052">
+    <div class = "title">A 2×2 802.11ac WiFi transceiver supporting per channel 160MHz operation in 28nm CMOS</div>
+    <div><span class = "journal">2017 IEEE Radio Frequency Integrated Circuits Symposium (RFIC)</span>, <span class = "year">2017</span></div>
+    <div class = "abstract">This paper presents a dual-band 2×2 WiFi transceiver in 28nm bulk CMOS. Achieved receiver and transmitter EVM floor at 5GHz for 160MHz per channel are −35dB and −33dB, respectively. The 2.4GHz integrated PA provides 26.5dBm saturated output power while its 5GHz counterpart delivers 26dBm. The 2.4GHz receiver features mixer first architecture while the transmitter includes a 2nd harmonic notch for emission control.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/cicc.2006.320983">
+    <div class = "title">A dual-band triple-mode SoC for 802.11a/b/g Embedded WLAN in 90nm CMOS</div>
+    <div><span class = "journal">IEEE Custom Integrated Circuits Conference 2006</span>, <span class = "year">2006</span></div>
+    <div class = "abstract">An 802.11a/b/g-compliant SoC integrates a WLAN system, comprising a dual-band RF transceiver and PHY, MAC and ARM processor units, in 90nm CMOS. Challenges of SoC integration in 90nm CMOS and the mitigation techniques are discussed, along with circuit design techniques to optimize RF performance in 90nm. For 54Mb/s signals, the receiver sensitivity is -75dBm/-72dBm at 2.4GHz/5GHz, where the transmitter achieves an EVM of -35dB/-32dB at 0dBm output power.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/rfic.2018.8428976">
+    <div class = "title">A 57-71 GHz Beamforming SiGe Transceiver for 802.11 ad-Based Fixed Wireless Access</div>
+    <div><span class = "journal">2018 IEEE Radio Frequency Integrated Circuits Symposium (RFIC)</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">A beamforming transceiver for 802.11ad-based wireless access applications manufactured in a f T /f max = 250/340-GHz SiGe BiCMOS technology is presented. The transceiver is equipped with 16+16 separate RX/TX paths and provides more than 20 dBm combined output power and 6 dB NF in the standard 802.11ad 57–66 GHz band, as well as the 66-to-71-GHz extended fixed-wireless access frequency range. A low phase noise of −101 dBc at 1 MHz offset enables the use of up to 10 Gbit/s 128 QAM full-channel and 256...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/lmwc.2005.855385">
+    <div class = "title">Multiband monolithic BiCMOS low-power low-IF WLAN receivers</div>
+    <div><span class = "journal">IEEE Microwave and Wireless Components Letters</span>, <span class = "year">2005</span></div>
+    <div class = "abstract">This letter presents the design, implementation, and measurements of two monolithic low-IF receivers compliant with the main WLAN standards. The first receiver targets the three 5GHz U-NII bands, while the second allows dual-band operation in the 2GHz and 5GHz bands. Fabricated in a 47GHz-f/sub t/ BiCMOS technology, both consist of a low-noise preamplifier, two matched active singly-balanced mixers and two polyphase filters, used to generate quadrature LO signals and provide image-rejection. The...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2005.848182">
+    <div class = "title">A single-chip dual-band direct-conversion IEEE 802.11a/b/g WLAN transceiver in 0.18-/spl mu/m CMOS</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2005</span></div>
+    <div class = "abstract">This paper presents a single-chip dual-band CMOS direct-conversion transceiver fully compliant with the IEEE 802.11a/b/g standards. Operating in the frequency ranges of 2.412-2.484 GHz and 4.92-5.805 GHz (including the Japanese band), the fractional-N PLL based frequency synthesizer achieves an integrated (10 kHz-10 MHz) phase noise of 0.54/spl deg//1.1/spl deg/ for 2/5-GHz band. The transmitter error vector magnitude (EVM) is -36/-33 dB with an output power level higher than -3/-5dBm and the receiver...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2004.829939">
+    <div class = "title">A highly integrated dual-band multimode wireless LAN transceiver</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2004</span></div>
+    <div class = "abstract">A fully integrated radio transceiver chip for the 2.4- and 5-GHz WLAN standards 802.11a/b/g is presented in a 0.25-/spl mu/m 40-GHz BiCMOS technology. The chip integrates the low-noise amplifiers, mixers, channel filters, programmable gain control, synthesizers with voltage-controlled oscillators and reference oscillator, transmitters, antialiasing filters, and voltage regulators. The key performances of the presented transceiver are a receive sensitivity of -85 dBm and -74 dBm for 11-Mb/s complementary...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2017.2704595">
+    <div class = "title">An 802.11a/b/g/n/ac WLAN Transceiver for $2 \times 2$ MIMO and Simultaneous Dual-Band Operation With +29 dBm $\text{P}_{\mathrm {sat}}$ Integrated Power Amplifiers</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2017</span></div>
+    <div class = "abstract">This paper describes the first dual-band MIMO 802.11a/b/g/n/ac WLAN RF transceiver capable of simultaneous dual-band operation. The measured receiver sensitivity of 2 GHz at 54 Mbps is −78.3 dBm and of 5 GHz for VHT80 is −66 dBm. The 802.11ac $2 \times 2$ MIMO 20-MHz MCS0 2 and 5 GHz receiver sensitivity levels are −96 and −95.5 dBm, respectively. Integrated power amplifiers with $P_{\mathrm{sat}}$ of +29 dBm enable the 2-GHz transmitters to achieve TX output power of +23.5 dBm at 54-Mbps...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/vdat.2005.1500027">
+    <div class = "title">A dual-band transmitter for IEEE 802.11a/b/g WLAN</div>
+    <div><span class = "journal">2005 IEEE VLSI-TSA International Symposium on VLSI Design, Automation and Test, 2005. (VLSI-TSA-DAT).</span>, <span class = "year"></span></div>
+    <div class = "abstract">A dual-band transmitter for WLAN 802.11a/b/g is implemented in a 0.25-/spl mu/m CMOS process. With suitable architecture choosing and frequency planning, many components can be shared, modulation accuracy can be improved, and only one VCO and frequency synthesizer is needed for the dual-band application. The current consumption is 82mA at 5GHz band and 63mA at 2.4GHz band under 2.5V power supply. For 64-QAM OFDM mode, an EVM of -36dB is achieved at both bands.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tmtt.2005.843509">
+    <div class = "title">A dual-band RF transceiver for multistandard WLAN applications</div>
+    <div><span class = "journal">IEEE Transactions on Microwave Theory and Techniques</span>, <span class = "year">2005</span></div>
+    <div class = "abstract">A new dual-band RF transceiver is presented for 2.4- and 5.2-GHz multistandard wireless local area networks. The proposed dual-band RF transceiver integrates a concurrent dual-band front-end, a triple-band frequency synthesizer, and a band-sharing in-phase/quadrature modulator/demodulator to maximize component and power reuse. The design is started with the examination of an enhanced dual-band heterodyne architecture and then the optimal circuit partition to satisfy the multistandard requirements. Key...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/isscc.2017.7870293">
+    <div class = "title">7.1 An 802.11ac dual-band reconfigurable transceiver supporting up to four VHT80 spatial streams with 116fs&lt;inf&gt;rms&lt;/inf&gt;-jitter frequency synthesizer and integrated LNA/PA delivering 256QAM 19dBm per stream achieving 1.733Gb/s PHY rate</div>
+    <div><span class = "journal">2017 IEEE International Solid-State Circuits Conference (ISSCC)</span>, <span class = "year">2017</span></div>
+    <div class = "abstract">In recent years, the explosive growth of handheld smart devices has demanded increasing network capacity and higher data-rate. With around 1GHz bandwidth in the 5GHz UNII frequency band, 802.11ac offers great flexibility in utilizing a wider signal bandwidth and more complex modulation scheme to achieve the PHY rate up to 1.733Gb/s with VHT160 2×2 MIMO. The increased signal bandwidth from 80MHz (Stage1) to 160MHz (Stage2) poses stringent design challenges for radio transceivers, such as tighter frequency...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/cicc.2004.1358835">
+    <div class = "title">A CMOS direct-conversion transceiver for IEEE 802.11a/b/g WLANs</div>
+    <div><span class = "journal">Proceedings of the IEEE 2004 Custom Integrated Circuits Conference (IEEE Cat. No.04CH37571)</span>, <span class = "year"></span></div>
+    <div class = "abstract">This paper presents a single chip dual-band transceiver, fully compliant with the IEEE 802.11 a/b/g standards. Operating in the frequency ranges of 2.412-2.484 GHz and 4.92-5.805 GHz (including the Japanese band), the fractional-N PLL based frequency synthesizer achieves an integrated (10 kHz-10 MHz) phase noise of 0.54/spl deg//1.1/spl deg/ for 2/5-GHz band. The transmitter error-vector-magnitude (EVM) is -36/-33 dB with an output power level higher than -3/-5 dBm and the receiver sensitivity is better...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/isscc.2007.373543">
+    <div class = "title">A Fully Integrated MIMO Multi-Band Direct-Conversion CMOS Transceiver for WLAN Applications (802.11n)</div>
+    <div><span class = "journal">2007 IEEE International Solid-State Circuits Conference. Digest of Technical Papers</span>, <span class = "year">2007</span></div>
+    <div class = "abstract">A single-chip multi-band direct-conversion CMOS MIMO transceiver (2 times 2) targeted for WLAN applications is presented. This transceiver is capable of satisfying the requirements of the Enhanced Wireless Consortium and achieves PHY rates of >270Mb/s. The receivers and transmitters achieve an EVM of better than -41 dB (0.9%) and -40dB (1.0%) operating in legacy g and a modes, respectively. From a 1.8V supply and with both cores operating, the chip draws 275mA in RX mode and 280mA in TX mode.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/ent50437.2020.9431275">
+    <div class = "title">Study on Simultaneous Transmission and Reception on Multiple Links in IEEE 802.11be networks</div>
+    <div><span class = "journal">2020 International Conference Engineering and Telecommunication (En&amp;T)</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">A key technology proposed to significantly increase the capacity of next-generation Wi-Fi networks is multi-link, which will be included in the IEEE 802.11be standard, aka Wi-Fi 7. Multi-link allows a device to operate on multiple channels simultaneously. However, simultaneous reception and transmission (STR) on various channels may be impossible because of cross-link interference at the device, leading to a performance drop. The article examines STR feasibility, depending on the spectral distance between...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/esscirc.2010.5619741">
+    <div class = "title">A 2&amp;#x00D7;2 MIMO tri-band dual-mode CMOS transceiver for worldwide WiMAX/WLAN applications</div>
+    <div><span class = "journal">2010 Proceedings of ESSCIRC</span>, <span class = "year">2010</span></div>
+    <div class = "abstract">This paper describes a fully integrated 130nm CMOS 2×2 MIMO tri-band dual-mode transceiver for fixed and mobile WiMAX and IEEE 802.11a/b/g/n applications. The transceiver features reduced RF interface (only 4 RF pins) with the wideband circuit topology of the LNA and drive amplifier that minimizes the performance degradation. The measured receive path NF is 3.6~4.2, 4.2~4.7, and 5.4~6.2dB for the 2/3/5GHz bands respectively. The measured integrated phase noise from 1kHz to 10MHz is 0.5/0.8/0.95 rms degree...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/esscirc.2016.7598257">
+    <div class = "title">An 802.11a/b/g/n/ac WLAN Transceiver for 2×2 MIMO and simultaneous dual-band operation with +29 dBm Psat integrated power amplifiers</div>
+    <div><span class = "journal">ESSCIRC Conference 2016: 42nd European Solid-State Circuits Conference</span>, <span class = "year">2016</span></div>
+    <div class = "abstract">This paper describes the first dual-band MIMO 802.11a/b/g/n/ac WLAN RF transceiver capable of simultaneous dual-band operation. The measured receiver sensitivity of 2 GHz at 54 Mbps is −78.3 dBm and of 5 GHz for VHT80 is −66 dBm. The 802.11ac 2×2 MIMO 20 MHz MCS0 2 GHz and 5 GHz receiver sensitivity levels are −96 dBm and −95.5 dBm respectively. Integrated power amplifiers with Psat of +29 dBm enable the 2 GHz transmitters to achieve TX output power of +23.5 dBm at 54 Mbps 64-QAM. The 5 GHz...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2006.873933">
+    <div class = "title">A Low-Power High-Performance SiGe BiCMOS 802.11a/b/g Transceiver IC for Cellular and Bluetooth Co-Existence Applications</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2006</span></div>
+    <div class = "abstract">This paper describes a high-performance WLAN 802.11a/b/g radio transceiver, optimized for low-power in mobile applications, and for co-existence with cellular and Bluetooth systems in the same terminal. The direct-conversion transceiver architecture is optimized in each mode for low-power operation without compromising the challenging RF performance targets. A key transceiver requirement is a sensitivity of -77 dBm (at the LNA input) in 54 Mb/s OFDM mode while in the presence of a GSM1900 transmitter...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/esscirc.2003.1257114">
+    <div class = "title">A highly integrated, dual-band, multi-mode wireless LAN transceiver</div>
+    <div><span class = "journal">ESSCIRC 2004 - 29th European Solid-State Circuits Conference (IEEE Cat. No.03EX705)</span>, <span class = "year"></span></div>
+    <div class = "abstract">A fully integrated radio transceiver chip for the 2.4 and 5 GHz WLAN standards 802.11a/b/g is presented in a 0.25 /spl mu/m 40 GHz BiCMOS technology. The chip integrates the LNAs, mixers, channel filters, PGC, synthesizers with VCOs and reference oscillator, transmitters, anti-aliasing filters and voltage regulators. The presented transceiver exceeds all IEEE requirements for the 802.11a/b/g CCK and OFDM standards. At 2.4 GHz, an operational range of -85 to +8 dBm and of -74 dBm to +4dBm have been...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/aspdac.2013.6509573">
+    <div class = "title">A full 4-channel 60 GHz direct-conversion transceiver</div>
+    <div><span class = "journal">2013 18th Asia and South Pacific Design Automation Conference (ASP-DAC)</span>, <span class = "year">2013</span></div>
+    <div class = "abstract">This paper presents a 60-GHz direct-conversion transceiver in 65 nm CMOS technology. By the proposed gain peaking technique, this transceiver realizes good gain flatness and is capable of more than 7 Gbps in 16QAM wireless communication for all channels of IEEE802.11ad standard within EVM of around -23 dB. The transceiver consumes 319mWin transmitting and 223mW in receiving, including the PLL consumption.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/asicon.2015.7516963">
+    <div class = "title">A 28-Gb/s 60-GHz wireless transceiver in 65nm CMOS with 64QAM capability</div>
+    <div><span class = "journal">2015 IEEE 11th International Conference on ASIC (ASICON)</span>, <span class = "year">2015</span></div>
+    <div class = "abstract">This paper presents the first 64-QAM 60-GHz CMOS transceiver, which achieves a TX-to-RX EVM of −26.3 dB and can transmit 10.56-Gb/s in all four channels defined in IEEE802.11ad/WiGig. By using a 4-bonded channel, 28.16-Gb/s can be transmitted in 16QAM. The front-end consumes 251 mW and 220 mW from a 1.2-V supply in transmitting and receiving mode, respectively.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/apmc.2005.1606509">
+    <div class = "title">A Highly integrated IEEE802.11b/g WLAN transceiver</div>
+    <div><span class = "journal">2005 Asia-Pacific Microwave Conference Proceedings</span>, <span class = "year"></span></div>
+    <div class = "abstract">The paper presents a fully integrated two-receive-path and one-transmit-path CMOS radio transceiver chip compliant with 2.4GHz IEEE802.11b/g WLAN standards. The transceiver chip is based on direct-conversion architecture and integrates LNAs, mixers, filters, VGA, frequency synthesizer with on-chip VCO and voltage reference circuit in 0.25/spl mu/m CMOS process. It can improve the SNR characteristic of the communication system about 3/spl sim/6 dB. It increases the cover-range and reduces the influence of...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/rfic.2008.4561398">
+    <div class = "title">A fully integrated tri-band, MIMO transceiver RFIC for 802.16e</div>
+    <div><span class = "journal">2008 IEEE Radio Frequency Integrated Circuits Symposium</span>, <span class = "year">2008</span></div>
+    <div class = "abstract">A 0.18-mum CMOS tri-band MIMO transceiver for fixed and mobile WiMAX applications is presented. The transceiver supports operation in the 2.3-2.7 GHz, 3.3-3.8 GHz, or 4.9-5.95 GHz bands. A novel DC-offset removal scheme is used to enable a low-cost direct-conversion architecture. The transmitter exhibits an EVM of -38 dB, -36 dB, and -33 dB @ 0 dBm output power for the 2G, 3G, and 5G bands respectively. In full MIMO operation at 3.5 GHz, the TX dissipates 402 mW and 450 mW in RX mode.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2011.2144090">
+    <div class = "title">A 2x2 MIMO Tri-Band Dual-Mode Direct-Conversion CMOS Transceiver for Worldwide WiMAX/WLAN Applications</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2011</span></div>
+    <div class = "abstract">This paper describes a fully integrated 130 nm CMOS 2×2 MIMO tri-band dual-mode transceiver for fixed and mobile WiMAX and IEEE 802.11a/b/g/n applications. The proposed transceiver features reduced RF interface (only 4 RF pins) with the wideband circuit topology of the LNA and drive amplifier that minimizes the performance degradation. With carefully chosen LO frequency planning, the transceiver is capable of operating at 2.3-2.7 GHz, 3.3-3.9 GHz, and as well as 5.1-5.9 GHz bands covering whole frequency...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/iscas.2010.5537189">
+    <div class = "title">A fully integrated dual band transceiver for IEEE 802.11a/b/g/j/n WLAN applications using hybrid up/down conversion architecture</div>
+    <div><span class = "journal">Proceedings of 2010 IEEE International Symposium on Circuits and Systems</span>, <span class = "year">2010</span></div>
+    <div class = "abstract">A dual-band fully integrated transceiver for IEEE 802.11a/b/g/j/n WLAN was implemented using 0.13nm CMOS technology. The proposed hybrid up/down-conversion architecture, which is mixed double- and direct-conversion, was employed in 5GHz and 2.4GHz bands, respectively, in order to eliminate the needs for high LO frequency generations. The hybrid up/down conversion transceiver was archived with small silicon size by block sharing, including such things as mixer sharing for each band, LPF sharing between Rx...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/rfic49505.2020.9218333">
+    <div class = "title">A Bidirectional 56-72 GHz to 10.56 GHz Tranceiver Front-End with Integrated T/R Switches in 28-nm CMOS Technology</div>
+    <div><span class = "journal">2020 IEEE Radio Frequency Integrated Circuits Symposium (RFIC)</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This paper presents a co-matched bidirectional 56-72 GHz to 10.56 GHz transceiver (TRX) front-end (FE) targeting the IEEE 802.11ad/ay standard with integrated transformer-based transmit/receive (T/R) switches. The TRX FE includes an RF FE and an IF FE. In the RF FE, the reused transformer functions as T/R switch, balun, and impedance matching networks for both LNA and PA simultaneously. The T/R switch, LNA and PA are co-matched, bandwidth and linearity enhancement techniques are utilized in the LNA and...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/isscc.2011.5746268">
+    <div class = "title">A 65nm dual-band 3-stream 802.11n MIMO WLAN SoC</div>
+    <div><span class = "journal">2011 IEEE International Solid-State Circuits Conference</span>, <span class = "year">2011</span></div>
+    <div class = "abstract">The rapid commercialization of the IEEE 802.11n WLAN standard has increased the demand for higher data-rate and longer-range fully integrated MIMO SoCs that are backward-compatible with legacy IEEE 802.11a/b/g networks. This paper introduces a 3-stream, 3x3 MIMO WLAN SoC that utilizes three antennas to improve throughput, range, and link robustness. This chip integrates three dual-band transceivers, digital physical layer, media access controller, and a PCI express interface in a 65nm CMOS process....</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/rfic.2019.8701827">
+    <div class = "title">A 5GHz to 6GHz CMOS transmitter for full-duplex wireless with wideband digital cancellation</div>
+    <div><span class = "journal">2019 IEEE Radio Frequency Integrated Circuits Symposium (RFIC)</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">This paper presents a quadrature balanced transmitter, assisted by a digital equalization and predistortion self-interference cancellation technique for Full-Duplex wireless applications. An analysis of design trade-offs between low receiver (Rx) loss and high transmitter (Tx) efficiency is laid out and demonstrated on a 5GHz to 6GHz class AB power amplifier implemented in 180nm CMOS. Wideband cancellation of >48dB and >57dB at 20dBm and 10dBm Tx output power, respectively, is measured in CW. Cancellation...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2006.883323">
+    <div class = "title">A Low-Power Dual-Band Triple-Mode WLAN CMOS Transceiver</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2006</span></div>
+    <div class = "abstract">This paper describes a 0.18-mum CMOS direct-conversion dual-band triple-mode wireless LAN transceiver. The transceiver has a concurrent dual-band low-noise amplifier for low power consumption with a low noise figure, a single widely tunable low-pass filter based on a triode-biased MOSFET transconductor for multi-mode operation with low power consumption, a DC-offset compensation circuit with an adaptive activating feedback loop to achieve a fast response time with low power consumption, and a...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/esscir.2005.1541576">
+    <div class = "title">A low-power high-performance SiGe BiCMOS 802.11a/b/g transceiver IC for cellular and bluetooth co-existence applications</div>
+    <div><span class = "journal">Proceedings of the 31st European Solid-State Circuits Conference, 2005. ESSCIRC 2005.</span>, <span class = "year"></span></div>
+    <div class = "abstract">This paper describes a low-power, high-performance WLAN 802.11 a/b/g radio transceiver optimized for mobile applications and co-existence with on-board cellular and Bluetooth systems. The direct conversion architecture is optimized to achieve uncompromised RF performance at low power. A key transceiver requirement is a sensitivity of -77dBm (at the LNA input) in the presence of a GSM 1900 transmitter interferer while in 54Mb/s OFDM mode. The receiver chain achieves a NF of 2.8/3.2dB, consuming 168/185mW at...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/isscc.2011.5746265">
+    <div class = "title">A 60GHz CMOS phased-array transceiver pair for multi-Gb/s wireless communications</div>
+    <div><span class = "journal">2011 IEEE International Solid-State Circuits Conference</span>, <span class = "year">2011</span></div>
+    <div class = "abstract">Recent advances in silicon technology, mm-Wave integrated circuit/antenna/package design, and beam-forming techniques at 60GHz, together with the emergence of suitable wireless standards, have enabled consumer electronics products to support wireless transmission of multi-Gb/s data such as high-definition (HD) audio/video content. Further expansion into portable and mobile platforms will require lower power consumption, smaller form factor, and lower cost. This paper describes a fully integrated, low-cost...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/isscc.2005.1493887">
+    <div class = "title">A compact dual-band direct-conversion CMOS transceiver for 802.11a/b/g WLAN</div>
+    <div><span class = "journal">ISSCC. 2005 IEEE International Digest of Technical Papers. Solid-State Circuits Conference, 2005.</span>, <span class = "year"></span></div>
+    <div class = "abstract">A dual-band direct-conversion RF transceiver for IEEE 802.11 a/b/g WLAN is implemented in 0.18 /spl mu/m CMOS technology with 6 mm/sup 2/ die size and 182 mW power dissipation while transmitting 1 dBm at 5 GHz. The receiver achieves 5 dB NF, -8 dBm IIP3 (high LNA gain), 96 dB total gain, and -31.4 dB EVM. The transmitter achieves 1 dBm and 2.5 dBm linear output power at 5 GHz and 2.4 GHz, respectively, with an EVM less than -31 dB.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2005.852419">
+    <div class = "title">A fully integrated multiband MIMO WLAN transceiver RFIC</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2005</span></div>
+    <div class = "abstract">A multiple-input/multiple-output (MIMO) transceiver RFIC compliant with IEEE 802.11a/b/g and Japan wireless LAN (WLAN) standards is presented. The transceiver has two complete radio paths integrated on the same chip. When two chips are used in tandem to form a four-path composite beam forming (CBF) system, 15 dB of link margin improvement is obtained. The transceiver was implemented in a 47-GHz SiGe technology with 29.1-mm/sup 2/ die size. It consumes 195 mA in RX mode and 240 mA in TX mode from a 2.75-V...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1145/2534169.2486033">
+    <div class = "title">Full duplex radios</div>
+    <div><span class = "journal">ACM SIGCOMM Computer Communication Review</span>, <span class = "year">2013</span></div>
+    <div class = "abstract">This paper presents the design and implementation of the first in-band full duplex WiFi radios that can simultaneously transmit and receive on the same channel using standard WiFi 802.11ac PHYs and achieves close to the theoretical doubling of throughput in all practical deployment scenarios. Our design uses a single antenna for simultaneous TX/RX (i.e., the same resources as a standard half duplex system). We also propose novel analog and digital cancellation techniques that cancel the self interference...</div>
+</a>
+
+            </div>
+        </div>
+
+    </body>
+</html>

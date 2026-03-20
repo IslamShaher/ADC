@@ -1,0 +1,97 @@
+// Differential SAR ADC: ideal behavioral, no transistors
+// vdiff = v_top_p - v_top_n, comparator: out=1 if vdiff > 0
+// Differential: V_sampled_diff = V(vinp)-V(vinn), DAC differential = (2*code/4095-1)*Vref
+// vdiff = V_sampled_diff - (2*code/4095-1)*Vref; keep bit 1 when vdiff > 0
+
+`include "disciplines.vams"
+`include "constants.vams"
+
+module sar_diff_ideal(clk, vinp, vinn, vref, code_out, conv_done, conv_edge);
+
+    input clk, vinp, vinn, vref;
+    output code_out, conv_done, conv_edge;
+
+    electrical clk, vinp, vinn, vref, code_out, conv_done, conv_edge;
+
+    parameter real Vdd = 1.0;
+    parameter real T_sample = 20e-9;
+
+    integer part, half, last_part, last_half;
+    integer b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11;
+    integer step, j, step_c, j_c, code_trial;
+    real phase_time, code_real, conv_done_real, conv_edge_real;
+    real t_cycle_start, t_conv_edge_start;
+    real V_sampled_p, V_sampled_n;
+    real vdiff, Vref_val;
+    real dac_diff;  // (2*code/4095 - 1)*Vref
+
+    analog begin
+        @(initial_step) begin
+            last_part = 0; last_half = 0;
+            b0 = 0; b1 = 0; b2 = 0; b3 = 0; b4 = 0; b5 = 0;
+            b6 = 0; b7 = 0; b8 = 0; b9 = 0; b10 = 0; b11 = 0;
+            code_real = 0.0;
+            conv_done_real = 0.0;
+            conv_edge_real = 0.0;
+            t_cycle_start = 0.0;
+            t_conv_edge_start = 0.0;
+            V_sampled_p = 0.0;
+            V_sampled_n = 0.0;
+        end
+
+        @(cross(V(clk) - 0.5*Vdd, +1)) begin
+            t_cycle_start = $abstime;
+            // Event-driven marker: schedule one edge clearly inside each cycle.
+            t_conv_edge_start = t_cycle_start + 0.80 * T_sample;
+            // Sample the differential input at conversion start.
+            V_sampled_p = V(vinp);
+            V_sampled_n = V(vinn);
+            code_trial = 0;
+            Vref_val = V(vref);
+            // Run the SAR bit decisions deterministically at conversion start.
+            for (j_c = 11; j_c >= 0; j_c = j_c - 1) begin
+                step_c = code_trial + (1 << j_c);
+                dac_diff = (2.0 * step_c / 4095.0 - 1.0) * Vref_val;
+                vdiff = (V_sampled_p - V_sampled_n) - dac_diff;
+                if (vdiff > 0.0)
+                    code_trial = step_c;
+            end
+            b11 = (code_trial & 2048) ? 1 : 0;
+            b10 = (code_trial & 1024) ? 1 : 0;
+            b9  = (code_trial & 512) ? 1 : 0;
+            b8  = (code_trial & 256) ? 1 : 0;
+            b7  = (code_trial & 128) ? 1 : 0;
+            b6  = (code_trial & 64) ? 1 : 0;
+            b5  = (code_trial & 32) ? 1 : 0;
+            b4  = (code_trial & 16) ? 1 : 0;
+            b3  = (code_trial & 8) ? 1 : 0;
+            b2  = (code_trial & 4) ? 1 : 0;
+            b1  = (code_trial & 2) ? 1 : 0;
+            b0  = (code_trial & 1) ? 1 : 0;
+            code_real = code_trial / 4095.0 * Vdd;
+        end
+
+        phase_time = $abstime - t_cycle_start;
+        part = 1 + floor(phase_time / (T_sample/13.0));
+        if (part > 13) part = 13;
+        half = (phase_time - (part - 1) * (T_sample/13.0)) < (T_sample/13.0/2.0) ? 1 : 2;
+        Vref_val = V(vref);
+        conv_done_real = 0.0;
+        conv_edge_real = 0.0;
+
+        if (part == 13) begin
+            conv_done_real = Vdd;
+        end
+        // Event-driven edge marker pulse, one explicit rise per conversion window.
+        if ($abstime >= t_conv_edge_start && $abstime < t_conv_edge_start + 0.20 * T_sample) begin
+            conv_edge_real = Vdd;
+        end
+
+        last_part = part;
+        last_half = half;
+
+        V(code_out) <+ code_real;
+        V(conv_done) <+ conv_done_real;
+        V(conv_edge) <+ conv_edge_real;
+    end
+endmodule

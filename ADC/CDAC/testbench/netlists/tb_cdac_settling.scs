@@ -1,0 +1,103 @@
+// CDAC Settling Time Testbench
+// Purpose: Measure CDAC output settling after switching
+// Target: < 1 ns settling to 0.1% accuracy
+// Architecture: 11-bit split-capacitor CDAC (5+6 bits)
+// Test: Switch MSB capacitor from Vrefn to Vrefp, measure settling
+// Using: PDK MOM capacitors (crtmom) and nch_lvt switches
+
+simulator lang=spectre
+
+// Include PDK models (matching VCO PDK testbench format)
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rtmom
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_lvt
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vrefp=1.0 vrefn=0.0 vcm=0.5
+parameters cu=6f  // Unit capacitor: 6 fF (target)
+// MOM capacitor geometry (estimated for ~6 fF per unit)
+// Will need to be calibrated, but starting estimate:
+parameters nv_unit=4 nh_unit=4 w_mom=0.14u s_mom=0.14u
+parameters nv_msb=32 nh_msb=32  // MSB: 32 units = 192 fF
+parameters nv_lsb=64 nh_lsb=64  // LSB: 64 units = 384 fF
+parameters nv_bridge=4 nh_bridge=4  // Bridge: 1 unit = 6 fF
+parameters r_refbuf=0.5  // Reference buffer output resistance: 0.5 Ω
+parameters c_load=30f  // Comparator input capacitance
+
+// Switch transistor sizing (nch_lvt for fast switching)
+parameters w_switch=10u l_switch=60n  // Low Vt, minimum length for speed
+
+// Supply voltages
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Reference voltages (from reference buffer)
+// Simplified reference buffer: voltage source with series resistance
+VREFP_SRC (vrefp_src 0) vsource dc=vrefp type=dc
+VREFN_SRC (vrefn_src 0) vsource dc=vrefn type=dc
+VCM (vcm 0) vsource dc=vcm type=dc
+
+// Reference buffer output resistance (models buffer drive capability)
+R_REFBUF_P (vrefp_src vrefp) resistor r=r_refbuf
+R_REFBUF_N (vrefn_src vrefn) resistor r=r_refbuf
+
+// Clock for switching (controls MSB switch)
+// At t=0: switch from Vrefn to Vrefp
+VCLK (vclk 0) vsource type=pulse val0=0 val1=vdd period=10n width=5n rise=1p fall=1p
+VCLK_BAR (vclk_bar 0) vsource type=pulse val0=vdd val1=0 period=10n width=5n rise=1p fall=1p
+
+// CDAC Positive Side
+// MSB Array capacitor (switched between Vrefp and Vrefn)
+// Using PDK MOM capacitor - connect to switch node, not directly to reference
+C_MSB_P (vmsb_p_sw voutp 0) crtmom nv=nv_msb nh=nh_msb w=w_mom s=s_mom mf=1
+
+// Bridge Capacitor (PDK MOM)
+C_BRIDGE_P (voutp vcmp_p_lsb 0) crtmom nv=nv_bridge nh=nh_bridge w=w_mom s=s_mom mf=1
+
+// LSB Array capacitor (connected to Vcm during conversion) (PDK MOM)
+C_LSB_P (vcmp_p_lsb vcm 0) crtmom nv=nv_lsb nh=nh_lsb w=w_mom s=s_mom mf=1
+
+// CDAC Negative Side (differential, symmetric)
+C_MSB_N (vmsb_n_sw voutn 0) crtmom nv=nv_msb nh=nh_msb w=w_mom s=s_mom mf=1
+C_BRIDGE_N (voutn vcmp_n_lsb 0) crtmom nv=nv_bridge nh=nh_bridge w=w_mom s=s_mom mf=1
+C_LSB_N (vcmp_n_lsb vcm 0) crtmom nv=nv_lsb nh=nh_lsb w=w_mom s=s_mom mf=1
+
+// MSB Switching: nch_lvt transistors (with stress parameters like VCO PDK)
+// Positive side: Switch MSB between Vrefp and Vrefn
+// When vclk=1 (vdd): connect to Vrefp, when vclk=0: connect to Vrefn
+// IMPORTANT: Spectre MOS pin order is (drain gate source bulk)
+SW_MSB_P_HI (vrefp vclk vmsb_p_sw 0) nch_lvt l=l_switch w=w_switch m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_MSB_P_LO (vrefn vclk_bar vmsb_p_sw 0) nch_lvt l=l_switch w=w_switch m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Negative side: Switch MSB between Vrefn and Vrefp (complementary)
+// When vclk=1: connect to Vrefn, when vclk=0: connect to Vrefp
+SW_MSB_N_LO (vrefn vclk vmsb_n_sw 0) nch_lvt l=l_switch w=w_switch m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_MSB_N_HI (vrefp vclk_bar vmsb_n_sw 0) nch_lvt l=l_switch w=w_switch m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Output load (comparator input capacitance) - using ideal for now
+C_LOAD_P (vcmp_p_lsb 0) capacitor c=c_load
+C_LOAD_N (vcmp_n_lsb 0) capacitor c=c_load
+
+// Measurement nodes (high impedance)
+R_MEAS_P (vcmp_p_lsb 0) resistor r=1Meg
+R_MEAS_N (vcmp_n_lsb 0) resistor r=1Meg
+
+// Initial conditions: Start with MSB connected to Vrefn
+// Differential output should start near 0 (both sides at Vcm)
+ic vcmp_p_lsb=vcm vcmp_n_lsb=vcm voutp=vrefn voutn=vrefp
+
+// Analysis: Transient to measure settling
+// Focus on settling after switch at t=0 (clock rising edge)
+tran tran stop=5n start=0 step=0.1p
+
+// Save outputs
+save voutp voutn vcmp_p_lsb vcmp_n_lsb
+save vmsb_p_sw vmsb_n_sw
+save vrefp vrefn vcm vclk vclk_bar
+save SW_MSB_P_HI:ids SW_MSB_P_LO:ids SW_MSB_N_HI:ids SW_MSB_N_LO:ids

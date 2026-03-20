@@ -1,0 +1,150 @@
+// CDAC Code Sweep Testbench
+// Purpose: Measure DC output and settling time for different CDAC codes
+// Architecture: 11-bit split-capacitor CDAC (5+6 bits)
+// Test: Sweep through different binary codes, measure DC output and settling
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rtmom
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_lvt
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vrefp=1.0 vrefn=0.0 vcm=0.5
+parameters cu=6f  // Unit capacitor: 6 fF
+parameters nv_msb=32 nh_msb=32 w_mom=0.14u s_mom=0.14u  // MSB: 32 units
+parameters nv_lsb=64 nh_lsb=64 w_mom_lsb=0.14u s_mom_lsb=0.14u  // LSB: 64 units
+parameters nv_bridge=4 nh_bridge=4 w_mom_bridge=0.14u s_mom_bridge=0.14u  // Bridge: 1 unit
+parameters w_switch=20u l_switch=60n  // NMOS switch sizing
+// PMOS (pch_25) has strict W/L ranges; use legal per-finger width and scale with m
+parameters w_switch_p=0.9u l_switch_p=0.3u m_switch_p=40
+parameters r_refbuf=0.5
+parameters c_load=30f
+parameters dummy=0  // Dummy parameter for DC sweep
+
+// Control-step timing (for transient step response)
+parameters t_step=1n tr_ctrl=50p t_ramp=t_step+tr_ctrl t_stop=20n
+// Control-step levels (will be set by script per code)
+parameters msb_level=0 lsb_level=0
+parameters msb_level_bar=vdd-msb_level lsb_level_bar=vdd-lsb_level
+
+// CDAC Code Parameters (will be swept)
+// MSB code: 0-31 (5 bits), LSB code: 0-63 (6 bits)
+// For this test, we'll test key codes: 0, 16, 32, 64, 128, 256, 512, 1024, 2047
+parameters code_msb=0 code_lsb=0  // Will be parameterized in sweep
+
+// Supply voltages
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Reference voltages
+VREFP_SRC (vrefp_src 0) vsource dc=vrefp type=dc
+VREFN_SRC (vrefn_src 0) vsource dc=vrefn type=dc
+VCM (vcm 0) vsource dc=vcm type=dc
+
+// Reference buffer output resistance
+R_REFBUF_P (vrefp_src vrefp) resistor r=r_refbuf
+R_REFBUF_N (vrefn_src vrefn) resistor r=r_refbuf
+
+// CDAC Code Control - Voltage sources to control switches
+// MSB array: connect to Vrefp if code_msb >= 16, Vrefn otherwise
+// LSB array: connect to Vrefp if code_lsb >= 32, Vcm otherwise
+
+// Control voltages: step at t_step to emulate switching event
+V_MSB_CTRL (vmsb_ctrl 0) vsource type=pwl wave=[0 0 t_step 0 t_ramp msb_level t_stop msb_level]
+V_LSB_CTRL (vlsb_ctrl 0) vsource type=pwl wave=[0 0 t_step 0 t_ramp lsb_level t_stop lsb_level]
+V_MSB_CTRL_BAR (vmsb_ctrl_bar 0) vsource type=pwl wave=[0 vdd t_step vdd t_ramp msb_level_bar t_stop msb_level_bar]
+V_LSB_CTRL_BAR (vlsb_ctrl_bar 0) vsource type=pwl wave=[0 vdd t_step vdd t_ramp lsb_level_bar t_stop lsb_level_bar]
+
+// CDAC Positive Side
+// Structure: Vrefp/Vrefn ──[SW]── vmsb_p_sw ──[C_MSB]── voutp ──[C_BRIDGE]── vcmp_p_lsb ──[C_LSB]── vlsb_p_sw ──[SW]── Vrefp/Vcm
+// Output is measured at vcmp_p_lsb (comparator input)
+// The voltage is determined by charge redistribution in the capacitor network
+
+// MSB Array - switched between Vrefp and Vrefn
+// Capacitor connects switch node (vmsb_p_sw) to intermediate node (voutp)
+C_MSB_P (vmsb_p_sw voutp 0) crtmom nv=nv_msb nh=nh_msb w=w_mom s=s_mom mf=1
+
+// Bridge Capacitor - couples MSB and LSB arrays
+// Connects intermediate node (voutp) to output node (vcmp_p_lsb)
+C_BRIDGE_P (voutp vcmp_p_lsb 0) crtmom nv=nv_bridge nh=nh_bridge w=w_mom_bridge s=s_mom_bridge mf=1
+
+// LSB Array - switched between Vrefp and Vcm
+// Capacitor connects switch node (vlsb_p_sw) to output node (vcmp_p_lsb)
+C_LSB_P (vlsb_p_sw vcmp_p_lsb 0) crtmom nv=nv_lsb nh=nh_lsb w=w_mom_lsb s=s_mom_lsb mf=1
+
+// CDAC Negative Side (complementary)
+C_MSB_N (vmsb_n_sw voutn 0) crtmom nv=nv_msb nh=nh_msb w=w_mom s=s_mom mf=1
+C_BRIDGE_N (voutn vcmp_n_lsb 0) crtmom nv=nv_bridge nh=nh_bridge w=w_mom_bridge s=s_mom_bridge mf=1
+C_LSB_N (vlsb_n_sw vcmp_n_lsb 0) crtmom nv=nv_lsb nh=nh_lsb w=w_mom_lsb s=s_mom_lsb mf=1
+
+// MSB Switches - Positive side
+// IMPORTANT: Spectre MOS pin order is (drain gate source bulk)
+// When vmsb_ctrl = Vdd: connect Vrefp -> vmsb_p_sw
+// When vmsb_ctrl = 0:  connect Vrefn -> vmsb_p_sw
+SW_MSB_P_HI_N (vrefp vmsb_ctrl vmsb_p_sw 0) nch_lvt l=l_switch w=w_switch m=4 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+// Transmission-gate assist to pass full '1' to vmsb_p_sw (avoid NMOS Vth drop)
+SW_MSB_P_HI_P (vmsb_p_sw vmsb_ctrl_bar vrefp vdd) pch_25 l=l_switch_p w=w_switch_p m=m_switch_p \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_MSB_P_LO (vrefn vmsb_ctrl_bar vmsb_p_sw 0) nch_lvt l=l_switch w=w_switch m=4 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// MSB Switches - Negative side (complementary - inverted)
+// When vmsb_ctrl = Vdd: SW_MSB_N_LO ON (connects Vrefn), SW_MSB_N_HI OFF
+// When vmsb_ctrl = 0: SW_MSB_N_LO OFF, SW_MSB_N_HI ON (connects Vrefp)
+SW_MSB_N_LO (vrefn vmsb_ctrl vmsb_n_sw 0) nch_lvt l=l_switch w=w_switch m=4 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_MSB_N_HI_N (vrefp vmsb_ctrl_bar vmsb_n_sw 0) nch_lvt l=l_switch w=w_switch m=4 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_MSB_N_HI_P (vmsb_n_sw vmsb_ctrl vrefp vdd) pch_25 l=l_switch_p w=w_switch_p m=m_switch_p \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// LSB Switches - Positive side
+// When vlsb_ctrl = Vdd: SW_LSB_P_HI ON (connects Vrefp), SW_LSB_P_LO OFF
+// When vlsb_ctrl = 0: SW_LSB_P_HI OFF, SW_LSB_P_LO ON (connects Vcm)
+SW_LSB_P_HI_N (vrefp vlsb_ctrl vlsb_p_sw 0) nch_lvt l=l_switch w=w_switch m=4 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_LSB_P_HI_P (vlsb_p_sw vlsb_ctrl_bar vrefp vdd) pch_25 l=l_switch_p w=w_switch_p m=m_switch_p \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_LSB_P_LO (vcm vlsb_ctrl_bar vlsb_p_sw 0) nch_lvt l=l_switch w=w_switch m=4 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// LSB Switches - Negative side (complementary - inverted)
+// When vlsb_ctrl = Vdd: SW_LSB_N_LO ON (connects Vcm), SW_LSB_N_HI OFF
+// When vlsb_ctrl = 0: SW_LSB_N_LO OFF, SW_LSB_N_HI ON (connects Vrefp)
+SW_LSB_N_LO (vcm vlsb_ctrl vlsb_n_sw 0) nch_lvt l=l_switch w=w_switch m=4 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_LSB_N_HI_N (vrefp vlsb_ctrl_bar vlsb_n_sw 0) nch_lvt l=l_switch w=w_switch m=4 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_LSB_N_HI_P (vlsb_n_sw vlsb_ctrl vrefp vdd) pch_25 l=l_switch_p w=w_switch_p m=m_switch_p \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Complementary control already defined above
+
+// Output load
+C_LOAD_P (vcmp_p_lsb 0) capacitor c=c_load
+C_LOAD_N (vcmp_n_lsb 0) capacitor c=c_load
+
+// Measurement nodes
+R_MEAS_P (vcmp_p_lsb 0) resistor r=1Meg
+R_MEAS_N (vcmp_n_lsb 0) resistor r=1Meg
+
+// Initial conditions - Set based on code
+// For code = 0: All at Vcm (zero output)
+// For code > 0: Set initial based on switch states
+// Note: Initial conditions will be overridden by transient analysis
+ic vcmp_p_lsb=vcm vcmp_n_lsb=vcm voutp=vcm voutn=vcm
+ic vmsb_p_sw=vrefn vmsb_n_sw=vrefp vlsb_p_sw=vcm vlsb_n_sw=vcm
+
+// Analysis: Transient for settling and DC measurement
+// Extended time to allow capacitors to charge
+tran tran stop=t_stop start=0 step=0.1p
+
+// Save outputs
+save vcmp_p_lsb vcmp_n_lsb voutp voutn
+save vmsb_p_sw vmsb_n_sw vlsb_p_sw vlsb_n_sw
+save vrefp vrefn vcm vmsb_ctrl vlsb_ctrl

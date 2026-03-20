@@ -1,0 +1,17 @@
+IEEE Xplore Papers for Manual Download
+======================================
+
+These papers from our survey need to be downloaded manually from IEEE Xplore
+(requires institutional access or purchase) and uploaded to this folder.
+
+1. JSSC 2018: "A 5.5–7.3 GHz Analog Fractional-N Sampling PLL in 28-nm CMOS with 75 fs_rms Jitter and −249.7 dB FoM"
+   - IEEE Xplore: https://ieeexplore.ieee.org/document/8428844/
+   - Suggested filename: JSSC_2018_analog_fractionalN_sampling_PLL.pdf
+   - This is P2 in our survey - directly relevant to 5-7 GHz WLAN LO generation
+
+2. IEEE 2022: "Benchmark Figure of Merit Extensions for Low Jitter Phase Locked Loops Inspired by New PLL Architectures"
+   - IEEE Xplore: https://ieeexplore.ieee.org/document/9847207/
+   - Suggested filename: IEEE_2022_FoM_benchmarking_PLL.pdf
+   - This is P6 in our survey - useful for understanding FoM definitions and normalization
+
+After downloading, place the PDFs in: docs/papers/

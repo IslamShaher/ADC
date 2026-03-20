@@ -1,0 +1,47 @@
+// Reference Buffer PSRR Testbench
+// Purpose: Measure Power Supply Rejection Ratio
+// Target: > 60 dB PSRR
+// Method: Apply supply ripple, measure output variation
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include reference buffer subcircuits (local files copied to /tmp on VM)
+include "refbuf_master.cir"
+include "refbuf_channel.cir"
+
+// Parameters
+parameters vdd_nom=1.0 vss=0.0 vref_in=0.75
+parameters vdd_ripple=0.01  // 10 mV ripple
+parameters w_master=10u l_master=600n w_channel=10u l_channel=600n fing_channel=10
+parameters ibias_master=2m ibias_channel=2m
+parameters cload=50p
+
+// Supply with ripple (single source: DC + AC on same branch)
+// Use small AC magnitude so we can measure PSRR from supply to vref_channel.
+VDD (vdd 0) vsource dc=vdd_nom type=dc ac=vdd_ripple
+VSS (vss 0) vsource dc=vss type=dc
+VREF_IN (vref_in 0) vsource dc=vref_in type=dc
+
+// Master Buffer (subcircuit)
+XREF_MASTER (vref_master vref_in vdd vss) refbuf_master
+
+// Per-Channel Buffer (subcircuit)
+XREF_CH (vref_channel vref_master vdd vss) refbuf_channel \
+    w_ch=w_channel l_ch=l_channel fing_ch=fing_channel ibias_ch=ibias_channel
+
+// Load
+C_LOAD (vref_channel 0) capacitor c=cload
+C_DECOUPLE (vref_channel 0) capacitor c=5p  // MAX 5pF as requested
+R_MEAS (vref_channel 0) resistor r=1Meg
+
+// Analysis: AC analysis for PSRR
+ac ac start=100 stop=100Meg dec=100
+
+// Save outputs
+save vdd vref_in vref_master vref_channel
+save MN_CH:ids

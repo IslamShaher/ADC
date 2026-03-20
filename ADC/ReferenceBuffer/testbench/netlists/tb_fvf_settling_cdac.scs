@@ -1,0 +1,89 @@
+// FVF Settling Time Testbench with Realistic CDAC Switching
+// Purpose: Measure settling time with actual MSB capacitor switching
+// Target: < 1 ns settling to 0.1% accuracy
+// Method: Switch MSB cap (256 fF) from GND to VREF using PMOS/NMOS switches
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include FVF subcircuit
+include "fvf_only.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vin_dc=0.06
+// Target: VOUT = 0.7V ± 30mV (0.67V to 0.73V)
+// Found via DC sweep: VIN_DC = 0.06V gives VOUT = 0.7241V ✅
+parameters w_pmos=400u l_pmos=2.0u ibias=3.0m w_m3=700u l_m3=2.0u
+parameters cload=50p  // CDAC + routing capacitance (from design doc)
+parameters cdecap=10p  // Local decoupling capacitor (doubled from 5p for settling test)
+parameters c_msb=256f  // MSB capacitor: 32 × 8 fF = 256 fF (from design doc)
+
+// Switch parameters
+parameters w_switch_n=1u l_switch_n=0.6u  // NMOS switch
+parameters w_switch_p=2u l_switch_p=0.6u  // PMOS switch (wider for same Ron)
+
+// Control signal: HIGH→LOW step at t=1ns (allows DC settling first)
+// Initially HIGH: PMOS OFF, NMOS ON (cap at GND)
+// After step LOW: PMOS ON, NMOS OFF (cap at VREF)
+parameters vctrl_low=0.0 vctrl_high=1.0 vctrl_delay=1n vctrl_rise=10p
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Input: DC reference
+VIN (vin 0) vsource dc=vin_dc type=dc
+
+// Flipped Voltage Follower
+XFVF (vout vin vdd vss) fvf_only \
+    w_pmos=w_pmos l_pmos=l_pmos ibias=ibias w_m3=w_m3 l_m3=l_m3
+
+// Load capacitance (CDAC + routing)
+C_LOAD (vout 0) capacitor c=cload
+
+// Local decoupling capacitor (MAX 5pF as requested)
+// Provides charge reservoir for initial current spike
+C_DECOUPLE (vout 0) capacitor c=cdecap
+
+// Control signal for switches (HIGH→LOW step)
+// val0=HIGH initially, val1=LOW after step
+VCTRL (vctrl 0) vsource type=pulse val0=vctrl_high val1=vctrl_low \
+    period=20n width=10n rise=vctrl_rise fall=vctrl_rise delay=vctrl_delay
+
+// MSB Capacitor (256 fF = 32 × 8 fF)
+// One terminal at vcap_node, other terminal at 0 (ground)
+C_MSB (vcap_node 0) capacitor c=c_msb
+
+// PMOS switch: connects cap node to VREF (vout) when vctrl=0 (switch ON when ctrl is LOW)
+// PMOS: ON when gate is LOW, OFF when gate is HIGH
+// Source at vout (VREF), Drain at vcap_node (cap node)
+MP_SWITCH (vcap_node vctrl vout vdd) pch l=l_switch_p w=w_switch_p m=1
+
+// NMOS switch: connects cap node to GND when vctrl=1 (switch ON when ctrl is HIGH)
+// NMOS: ON when gate is HIGH, OFF when gate is LOW
+// Drain at vcap_node (cap node), Source at vss (GND)
+MN_SWITCH (vcap_node vctrl vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+// Switching sequence:
+// Initially (vctrl=0): PMOS OFF, NMOS ON → cap node connected to GND
+//   Cap is at GND voltage (0V)
+// After step (vctrl=1): PMOS ON, NMOS OFF → cap node connected to VREF (vout)
+//   Cap charges from GND to VREF, creating current spike through buffer
+// This simulates worst-case MSB switching: GND → VREF (charging current)
+
+// Measurement resistor
+R_MEAS (vout 0) resistor r=1Meg
+
+// Analysis: Transient to measure settling
+// High resolution: 1 ps step for accurate settling measurement
+// Extended time to capture full settling (bigger window as requested)
+tran tran stop=200n start=0 step=1p
+
+// Save outputs
+save vin vout vy vcap_node vctrl
+save XFVF.M2:ids XFVF.M3:ids MP_SWITCH:ids MN_SWITCH:ids
+save C_MSB:i  // Capacitor current

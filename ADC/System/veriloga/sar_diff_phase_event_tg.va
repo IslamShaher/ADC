@@ -1,0 +1,107 @@
+// Differential SAR controller for WLAN-oriented ideal CDAC testbench.
+// Uses an event-driven SAR loop at each rising clock edge.
+// Sampling is done by external transmission gates; this module only
+// generates sample controls and ideal DAC bit controls.
+
+`include "disciplines.vams"
+`include "constants.vams"
+
+module sar_diff_phase_event_tg(clk, vref, v_top_p, v_top_n,
+    sample_sw, sample_sw_bar,
+    dac_b0, dac_b1, dac_b2, dac_b3, dac_b4, dac_b5,
+    dac_b6, dac_b7, dac_b8, dac_b9, dac_b10, dac_b11,
+    dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5,
+    dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11,
+    code_out);
+
+    input clk, vref, v_top_p, v_top_n;
+    output sample_sw, sample_sw_bar;
+    output dac_b0, dac_b1, dac_b2, dac_b3, dac_b4, dac_b5;
+    output dac_b6, dac_b7, dac_b8, dac_b9, dac_b10, dac_b11;
+    output dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5;
+    output dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11;
+    output code_out;
+
+    electrical clk, vref, v_top_p, v_top_n;
+    electrical sample_sw, sample_sw_bar, code_out;
+    electrical dac_b0, dac_b1, dac_b2, dac_b3, dac_b4, dac_b5;
+    electrical dac_b6, dac_b7, dac_b8, dac_b9, dac_b10, dac_b11;
+    electrical dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5;
+    electrical dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11;
+
+    parameter real Vdd = 1.0;
+    parameter real Vsample_hi = 1.0;
+    parameter real T_slew = 2p;
+
+    integer code_trial, j_c;
+    integer b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11;
+    real code_real, vdiff, dac_diff, Vref_val;
+
+    analog begin
+        @(initial_step) begin
+            b0 = 0; b1 = 0; b2 = 0; b3 = 0; b4 = 0; b5 = 0;
+            b6 = 0; b7 = 0; b8 = 0; b9 = 0; b10 = 0; b11 = 0;
+            code_real = 0.0;
+        end
+
+        @(cross(V(clk) - 0.5 * Vdd, +1)) begin
+            code_trial = 0;
+            Vref_val = V(vref);
+            for (j_c = 11; j_c >= 0; j_c = j_c - 1) begin
+                dac_diff = (2.0 * (code_trial + (1 << j_c)) / 4095.0 - 1.0) * Vref_val;
+                vdiff = (V(v_top_p) - V(v_top_n)) - dac_diff;
+                if (vdiff > 0.0)
+                    code_trial = code_trial + (1 << j_c);
+            end
+
+            b11 = (code_trial & 2048) ? 1 : 0;
+            b10 = (code_trial & 1024) ? 1 : 0;
+            b9  = (code_trial & 512) ? 1 : 0;
+            b8  = (code_trial & 256) ? 1 : 0;
+            b7  = (code_trial & 128) ? 1 : 0;
+            b6  = (code_trial & 64) ? 1 : 0;
+            b5  = (code_trial & 32) ? 1 : 0;
+            b4  = (code_trial & 16) ? 1 : 0;
+            b3  = (code_trial & 8) ? 1 : 0;
+            b2  = (code_trial & 4) ? 1 : 0;
+            b1  = (code_trial & 2) ? 1 : 0;
+            b0  = (code_trial & 1) ? 1 : 0;
+            code_real = code_trial / 4095.0 * Vdd;
+        end
+
+        // Sample during clk low, convert after rising edge.
+        // Allow boosted gate drive for NMOS-only sampling.
+        V(sample_sw) <+ transition((V(clk) < 0.5 * Vdd) ? Vsample_hi : 0.0, T_slew);
+        V(sample_sw_bar) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : Vdd, T_slew);
+
+        // During sampling, hold both P and N bottom-plate controls low so the
+        // explicit CDAC array sits in a symmetric all-Vref state.
+        V(dac_b0) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b0 ? Vdd : 0.0), T_slew);
+        V(dac_b1) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b1 ? Vdd : 0.0), T_slew);
+        V(dac_b2) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b2 ? Vdd : 0.0), T_slew);
+        V(dac_b3) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b3 ? Vdd : 0.0), T_slew);
+        V(dac_b4) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b4 ? Vdd : 0.0), T_slew);
+        V(dac_b5) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b5 ? Vdd : 0.0), T_slew);
+        V(dac_b6) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b6 ? Vdd : 0.0), T_slew);
+        V(dac_b7) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b7 ? Vdd : 0.0), T_slew);
+        V(dac_b8) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b8 ? Vdd : 0.0), T_slew);
+        V(dac_b9) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b9 ? Vdd : 0.0), T_slew);
+        V(dac_b10) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b10 ? Vdd : 0.0), T_slew);
+        V(dac_b11) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b11 ? Vdd : 0.0), T_slew);
+
+        V(dac_b_bar0) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b0 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar1) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b1 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar2) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b2 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar3) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b3 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar4) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b4 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar5) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b5 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar6) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b6 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar7) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b7 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar8) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b8 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar9) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b9 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar10) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b10 ? 0.0 : Vdd), T_slew);
+        V(dac_b_bar11) <+ transition((V(clk) < 0.5 * Vdd) ? 0.0 : (b11 ? 0.0 : Vdd), T_slew);
+
+        V(code_out) <+ transition(code_real, T_slew);
+    end
+endmodule

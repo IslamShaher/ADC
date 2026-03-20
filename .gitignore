@@ -1,0 +1,28 @@
+# Conda / virtual envs
+.conda/
+venv/
+.env/
+
+# Simulation results (large)
+*.raw/
+**/results/**/tran.tran
+**/results/**/log
+**/results/**/*.png
+**/results/**/*.csv
+*.scs.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# IDE / editor
+.cursor/
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db

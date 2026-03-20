@@ -1,0 +1,41 @@
+simulator lang=spectre
+
+// Idealized bootstrap network around a real NMOS pass device.
+// Hold phase:
+//   - charge CBOOT to VDD by forcing vcap_top=VDD, vcap_bot=VSS
+//   - force the main gate low so the sampler is off
+// Track phase:
+//   - connect vcap_top to vgate
+//   - connect vcap_bot to vin
+// so the charged capacitor makes vgate approximately follow vin + VDD.
+// This captures the intended constant-Vgs action more faithfully than a fixed gate boost.
+
+subckt boot_sw_follow vin vout clk clkb vdd vss
+    parameters w_sw=16u l_sw=60n m_sw=1 c_boot=150f ron_boot=1 roff_boot=100e6
+    parameters w_rst=0.5u l_rst=60n w_pre_top=2u l_pre_top=60n w_pre_bot=1u l_pre_bot=60n w_track_top=1u l_track_top=60n w_track_bot=0.5u l_track_bot=60n
+
+    Msw (vout vgate vin vss) nch_lvt l=l_sw w=w_sw m=m_sw \
+        sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+    CBOOT (vcap_top vcap_bot) capacitor c=c_boot
+
+    // Hold/reset phase: clkb high turns these paths on.
+    // Second incremental replacement: top precharge path as PMOS.
+    MP_PRE_TOP (vcap_top clk vdd vdd) pch_lvt l=l_pre_top w=w_pre_top m=1 \
+        sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+    // Third incremental replacement: bottom precharge path as NMOS.
+    MN_PRE_BOT (vcap_bot clkb vss vss) nch_lvt l=l_pre_bot w=w_pre_bot m=1 \
+        sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+    // First incremental replacement: reset switch as a real transistor.
+    MN_GATE_RST (vgate clkb vss vss) nch_lvt l=l_rst w=w_rst m=1 \
+        sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+    // Track phase: clk high connects the charged capacitor between gate and input.
+    // Fourth incremental replacement: top track link as PMOS.
+    MP_TRACK_TOP (vgate clkb vcap_top vdd) pch_lvt l=l_track_top w=w_track_top m=1 \
+        sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+    // Fifth incremental replacement: bottom track link as NMOS.
+    MN_TRACK_BOT (vcap_bot clk vin vss) nch_lvt l=l_track_bot w=w_track_bot m=1 \
+        sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+ends boot_sw_follow

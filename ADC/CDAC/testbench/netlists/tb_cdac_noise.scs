@@ -1,0 +1,65 @@
+// CDAC Noise Testbench
+// Purpose: Measure CDAC output noise (KT/C noise)
+// Target: < 0.5 LSB noise
+// Method: DC input, measure output noise
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfrtmom
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_mim
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vrefp=1.0 vrefn=0.0 vcm=0.5
+parameters cu=8f c_msb=256f c_lsb=512f c_bridge=8f
+parameters r_switch=100 temp=27
+
+// Supply and references
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+VREFP (vrefp 0) vsource dc=vrefp type=dc
+VREFN (vrefn 0) vsource dc=vrefn type=dc
+VCM (vcm 0) vsource dc=vcm type=dc
+
+// DC input (common mode)
+VINP (vinp 0) vsource dc=vcm type=dc
+VINN (vinn 0) vsource dc=vcm type=dc
+
+// CDAC Positive Side
+C_MSB_P (voutp vcmp_p) capacitor c=c_msb
+C_BRIDGE_P (vcmp_p vcmp_p_lsb) capacitor c=c_bridge
+C_LSB_P (vcmp_p_lsb vcm) capacitor c=c_lsb
+
+// CDAC Negative Side
+C_MSB_N (voutn vcmp_n) capacitor c=c_msb
+C_BRIDGE_N (vcmp_n vcmp_n_lsb) capacitor c=c_bridge
+C_LSB_N (vcmp_n_lsb vcm) capacitor c=c_lsb
+
+// Sampling switches
+R_SW_P1 (vinp voutp) resistor r=r_switch
+R_SW_N1 (vinn voutn) resistor r=r_switch
+
+// Reference switches
+R_SW_P2 (vrefp voutp) resistor r=1Meg
+R_SW_N2 (vrefn voutn) resistor r=1Meg
+
+// Output load
+C_LOAD_P (vcmp_p 0) capacitor c=50f
+C_LOAD_N (vcmp_n 0) capacitor c=50f
+
+// Measurement
+R_MEAS_P (vcmp_p 0) resistor r=1Meg
+R_MEAS_N (vcmp_n 0) resistor r=1Meg
+
+// Analysis: Transient for noise measurement
+// Long simulation to capture noise statistics
+tran tran stop=1u start=0 step=10p
+
+// Noise analysis (alternative)
+// noise noise start=1k stop=100M dec=1000 output=vcmp_p
+
+// Save outputs
+save voutp voutn vcmp_p vcmp_n vinp vinn
+save vrefp vrefn vcm

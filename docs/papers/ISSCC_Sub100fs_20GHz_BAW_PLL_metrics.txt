@@ -1,0 +1,41 @@
+=== Extracted Metrics ===
+jitter_fs: 100.0
+power_mw: 38.0
+freq_ghz: 20
+tech_node: 65nm
+
+=== First 2000 chars of text (for manual review) ===
+1372 IEEEJOURNALOFSOLID-STATECIRCUITS,VOL.57,NO.5,MAY2022
+A Sub-100 Fs RMS 20 GHz Fractional-N
+jitter
+Analog PLL With a BAW Resonator Based
+On-Chip 2.5 GHz Reference
+Sachin Kalia , Salvatore Finocchiaro, Tolga Dinc , Member, IEEE, Bichoy Bahr, Member, IEEE,
+Ashwin Raghunathan, Gerd Schuppener, Member, IEEE, Siraj Akhtar, Tobias Fritz,
+Baher S. Haroun, Fellow, IEEE, Benjamin Cook, and Swaminathan Sankaran
+Abstract—A 20-GHz fractional-N analog phase-locked loop
+(PLL) leveraging a novel high-speed charge pump (CP) and an
+on-chip frequency reference is demonstrated. An on-chip fully
+integrable2.5-GHzfrequencyreferenceusingTexasInstrument’s
+indigenousbulkacousticwave(BAW)resonatorisdemonstrated.
+The low noise high-frequency reference allows for significant
+loweringofthedivisionmodulusleadingtoenhancedsuppression
+of CP, phase-frequency detector (PFD), and loop-filter (LF)
+noise.Alownoiseclass-Ctransformer-coupledvoltage-controlled
+oscillator (VCO) further allows for excellent jitter performance
+overwideintegrationbandwidths(BWs)whilestillworkingwith
+anominallylowPLLloopBW.Capabilityisbuiltintothedesign
+to characterize the PLL with either BAW or external reference.
+ThedesignisimplementedandfabricatedintheGlobalFoundries
+22-nm fully depleted silicon on insulator (FD-SOI) process. The
+class-C VCO is measured to be centered at ∼19.7 GHz with
+16% tuning range (TR) while maintaining a flat |FOM| ∼188
+dBc/Hz (10-MHz offset) over the entire TR. The PLL measures
+an excellent jitter and |FOM | of 65/92 fs and ∼249/245 dB in
+j
+integer/fractional modes, respectively. Fig.1. CommonPLLarchitectures.(a)CP-APLL.(b)ADPLL.(c)SS-APLL.
+Index Terms—Bulk acoustic wave (BAW), charge pump (CP),
+DCO, frac-N, jitter, phase-locked loop (PLL), sigma–delta mod-
+ulator (SDM), voltage-controlled oscillator (VCO). data transfer, and futuristic communication media [22], [23]
+applications all require low noise, low jitter frequency
+I. INTRODUCTION references/phase-locked loops (PLLs) in scaled technology

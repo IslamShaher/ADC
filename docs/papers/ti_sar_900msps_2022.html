@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title translate = "en:title">Sci-Hub: the article is not available through Sci-Hub. What can I do?</title>
+        <meta charset = "UTF-8">
+        <meta name = "viewport" content = "width=device-width">
+    </head>
+    <body>
+
+        <style>
+
+    @import url('/styles/Atkinson.css');
+    @import url('/styles/Overpass.css');
+
+    html { font-size: 12px }
+
+    @media only screen and (min-width: 1400px) { html { font-size: 13px } }
+    @media only screen and (min-width: 1600px) { html { font-size: 14px } }
+    @media only screen and (min-width: 1800px) { html { font-size: 16px } }
+    @media only screen and (min-width: 2048px) { html { font-size: 18px } }
+
+    @media only screen and (max-height: 600px) { html { font-size: 10px } }
+
+    body {font-family: 'Atkinson Hyperlegible Mono', 'Overpass Mono', monospace; background-color: white; margin: 0; padding: 0 }
+
+    a {text-decoration: none; color: #c9211e}
+
+    fixed-width {margin: 0 auto; padding: 2.33rem; max-width: 2048px; overflow-x: hidden; display: block }
+
+    .vertical,
+    row-split     { display: flex; flex-direction: column; align-items: center }
+    column-split  { display: flex; width: 100% }
+    column-center { flex-grow: 1 }
+
+    mobile-content { display: none }
+    mobile-content.wide column-split > * { margin-left: 2rem }
+    mobile-content.wide .picture { overflow: hidden; max-height: 30rem; }
+
+    block-rounded { border: dotted 2px #ccc; border-radius: 2rem; flex-grow: 1; margin: 0; place-items: center; display: grid; font-size: 1.33rem }
+    block-space   { margin-top: 3rem; display: block }
+
+    header-small  { font-size: 1.66rem; font-weight: bold; margin: 1rem; color: #c9211e}
+
+    block-rounded.info    { display: block; padding: 2.88rem; font-size: 1.22rem }
+    block-rounded.info h1 { font-size: 1.66rem; color: #333;  margin-bottom: 2rem; font-weight: bold; color: #333 }
+
+    block-date       { display: block; padding: 1rem; margin-right: 1.88rem;  max-width: fit-content; max-height: fit-content; text-align: center; color: white; border-radius: 1rem; font-size: 1.66rem; font-weight: bold; }
+
+    block-date.black { background-color: black; }
+    block-date.red   { background-color: #c9211e; }
+    block-date.white { border: dotted 2px #c9211e; background-color: white; color: #c9211e }
+
+    block-date .number { font-size: 2rem }
+
+    .yes { display: inline-block }
+    .no  { display: none }
+
+    @media only screen and (max-width: 1024px)
+    {
+        fixed-width { padding: 1.88rem }
+
+        column-split   { justify-content: space-around; align-items: center }
+        mobile-content { display: block; margin: 3rem 3rem 0 0 }
+    }
+
+    @media only screen and (max-width: 640px)
+    {
+        fixed-width { padding: 0.88rem }
+
+        mobile-content.wide { display: none }
+        mobile-content { margin-right: 0; }
+
+        block-rounded { margin: 0 1rem;  }
+    }
+
+    @media only screen and (max-width: 480px)
+    {
+        fixed-width { padding: 0 }
+    }
+
+</style>
+
+<script>
+
+    function local(id) { return document.querySelector(".messages ." + id).innerText  }
+
+</script>
+
+        <style type = "text/css">
+
+            body { background-color: #eee; }
+
+            fixed-width { width: fit-content; padding: 6rem; max-width: 800px; background-color: white; border-radius: 2rem; border: dashed 4.8rem #eee }
+            
+            .from img { border: dotted 2px #aaa; border-radius: 50%; width: 8rem }
+
+            .paper { margin: 3rem auto; width: fit-content; justify-items: left; padding: 2rem; border: dashed 2px #bbb; font-size: 1.22rem; background-color: #fafafa; }
+            .paper .title { font-size: 1.55rem; margin: 1rem 0 }
+            .paper .doi   { margin-top: 2rem }
+            .paper a { color: #777 }
+            .paper a .arrow { display: none }
+            .paper a:hover { margin-left: 0.88rem; }
+            .paper a:hover .arrow { display: inline-block }
+
+            .message { margin-left: 3rem; font-size: 1.22rem; padding: 1rem; border: 0 }
+
+            .info    { font-size: 1.22rem; border: 0; padding: 1rem 0 1rem 1rem; text-align: left; }
+            .info p  { margin:0; padding: 0 }
+            .info a  { display: inline-block; padding: 0.1rem 0.8rem; border-radius: 0.8rem;  background-color: #c9211e; color: white; font-weight: bold }
+            .info a:hover { background-color: white; border: dashed 1px #c9211e; color: #c9211e  }
+            .info b  { color: #c9211e; }
+
+            .header { color: #c9211e; font-size: 3rem; font-weight: bold; margin-top: 2rem }
+
+            .openaccess { background: white; padding: 2rem; margin: 2rem 1rem 4rem 4rem; border: dashed 1px #aaa }
+            .openaccess a { background: none; color: #c9211e; padding: 0;; }
+            .openaccess a:hover { background-color: green; color: white; border-color: green; padding: 0.1rem 0.8rem; }
+
+            .similar { margin: 8rem 2rem 8rem 6rem; display: block }
+
+            .similar .header { font-size: 3.8rem; color: #c9211e; font-weight: bold; display: grid; align-items: center; text-align: center; }
+            .similar .explanation { font-size: 1.22rem; background-color: white; border-radius: 2rem; border: dashed 2.8rem #eee; padding: 3rem 0; margin-left: 4%; text-align: center; }
+
+            .similar .columns { display: flex; flex-wrap: wrap; justify-content: center; }
+            .similar .columns div { width: 41%; max-width: 1024px; min-width: 680px; }
+
+            .similar .list {display: flex; flex-wrap: wrap; max-width: 100vw; justify-content: center;}
+
+            .similar .article {display: block; margin: 4rem 4% 0 0; width: 41%; max-width: 1024px; min-width: 640px; height: fit-content; padding: 1.23rem; border: solid 2px #eee; border-radius: 1rem; box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px; color: black; text-decoration: none; background-color: white; }
+            .similar .article .time,
+            .similar .article .geo   {color: #888; font-weight: bold; font-size: 1.23rem; width: fit-content}
+            .similar .article .title {font-size: 1.66rem; margin: 1rem 0 1rem 0}
+            .similar .article .journal {font-size: 1.33rem;}
+            .similar .article .year {font-size: 1.33rem;}
+            .similar .article .abstract {margin-top: 1.23rem; font-size: 1.22rem; text-align: justify;}
+            .similar .article:hover {border: dashed 2px #888}
+
+            @media only screen and (max-width: 1800px)
+            {
+                fixed-width { max-width: 640px; }
+            }
+
+            @media only screen and (max-width: 1600px)
+            {
+                .similar .header { margin-bottom: 3rem; }
+            }
+
+        </style>
+
+        <fixed-width>
+
+            <column-split>
+                <div class = "from"><a href = "/"><img src = "/pictures/ravenround.gif"></a></div>
+                <block-rounded class = "message" translate = "en:message">Alas, the following paper is not yet available in my database:</block-rounded>
+            </column-split>
+
+            <block-rounded class = "paper">
+
+                <div class = "title">A 900-MS/s SAR-Based Time-Interleaved ADC With a Fully Programmable Interleaving Factor and On-Chip Scalable Background Calibrations</div>
+
+                <div>IEEE Transactions on Circuits and Systems II: Express Briefs, 2022</div>
+
+                <div class = "abstract">This brief presents a 12-bit successive approximation register (SAR)-based time-interleaved (TI) analog-to-digital converter (ADC) with a fully programmable interleaving factor. A total of six SAR sub-ADCs can be time-interleaved. The interleaving factor is programmable from 2 to 6, resulting in an overall sampling rate from 300 to 900MS/s. On-chip offset, gain, and timing skew background calibrations allow reducing the interleaving spurs to less than −73dBc in every configuration. In particular, the...</div>
+
+                <div class = "doi"><a target = "_blank" href = "//doi.org/10.1109/tcsii.2022.3182217">10.1109/tcsii.2022.3182217 <span class = "arrow">&rarr;</span></a></div>
+
+            </block-rounded>
+
+            <block-rounded class = "info " translate = "en:recent">The paper is recent: it was published after 2021. Recent papers are mostly unavailable since automatic download doesn't work on them.</block-rounded>
+
+            <block-rounded class = "info openaccess" style = "display:none">
+                <p><span  translate = "en:openaccess">O! According to the OpenAlex index, the paper is open access and should be accessible for free on publisher website. You can try to download it</span> <a target = "blank" href = "" translate = "en:here">here</a>. <span translate = "en:warning">But there is no guarantee, because this index often contains errors.</span></p>
+            </block-rounded>
+
+            <div class = "header" translate = "en:question">What can I do?</div>
+
+            <block-rounded class = "info">
+
+                <p translate = "en:todo">You can request such paper through <a target = "blank" href = "//sci-net.xyz/">Sci-Net platform</a>. Most papers, except some rare cases, are uploaded on request within a few minutes.</p>
+                
+                <p style = "margin-top: 2rem" translate = "en:goal">...after request is solved, the paper will become available on Sci-Hub <b>for free to everyone</b>. Therefore, by using the platform you help Sci-Hub grow and increase the amount of research papers available open access.</p>
+
+            </block-rounded>
+
+        </fixed-width>
+    
+        <div class = "similar" >
+
+            <div class = "columns">
+                <div class = "header" translate = "en:similar">similar<br>articles</div>
+
+                <div class = "explanation" translate = "en:alternatives">There are a number of similar articles that are present in Sci-Hub database. You might find them interesting</div>
+            </div>
+
+            <div class = "list">
+                <a class = "article" target = "blank" href = "/10.1109/jssc.2019.2945298">
+    <div class = "title">A 1.6-GS/s 12.2-mW Seven-/Eight-Way Split Time-Interleaved SAR ADC Achieving 54.2-dB SNDR With Digital Background Timing Mismatch Calibration</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This article presents a split time-interleaved (TI) successive-approximation register (SAR) analog-to-digital converter (ADC) with digital background timing-skew mismatch calibration. It divides a TI-SAR ADC into two split parts with the same overall sampling rate but different numbers of TI channels. Benefitting from the proposed split TI topology, the timing-skew calibration convergence speed is fast without any extra analog circuits. The input impedance of the overall TI-ADC remains unchanged, which is...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2018.2843360">
+    <div class = "title">A Time-Interleaved 12-b 270-MS/s SAR ADC With Virtual-Timing-Reference Timing-Skew Calibration Scheme</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">This paper presents a two-way time-interleaved (TI) 12-b 270-MS/s successive approximation register (SAR) analog-to-digital converter (ADC) with a virtual-timing-reference timing-skew calibration scheme, in which the timing-skew calibration spurs present in conventional calibration schemes are effectively suppressed with the deferred reference sampling edge. The proposed design runs in a true background mode of operation, whose accuracy is independent of the statistics and the wide-sense stationary...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/iscas51556.2021.9401273">
+    <div class = "title">A 12 Bit 500 MS/s Sub-2 Radix SAR ADC for a Time-Interleaved 8 GS/s ADC in 28 nm CMOS</div>
+    <div><span class = "journal">2021 IEEE International Symposium on Circuits and Systems (ISCAS)</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This paper presents the design of a subsampling wideband 500 MS/s 12 Bit successive-approximation-register (SAR) analog-to-digital converter (ADC) with sub-2 radix split- capacitor array (SCA). The presented ADC is designed as a sub-ADC for a sample-and-hold-less (SAH-less) 8 GS/s time-interleaved (TI) ADC. In addition to the required 16 ADC channels, two additional SAR lanes enable pseudorandom binary sequence (PRBS)-driven channel scrambling. A 1.81 radix is used to achieve 12 Bit settling accuracy...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2020.2987687">
+    <div class = "title">A Time-Interleaved SAR ADC With Bypass-Based Opportunistic Adaptive Calibration</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This article reports a power-efficient 8× time-interleaved (TI) 2.4-GS/s 10-bit successive-approximation-register (SAR) analog-to-digital converter (ADC). To optimize the circuit design in terms of power efficiency and conversion rate, several enhancement techniques are presented. First, a pre-defined bypass window, introduced by the customized non-binary DAC, is used to modestly reduce the power consumption. Several conversion cycles are skipped as the input signal falls within the bypass window. Second,...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tcsii.2018.2828649">
+    <div class = "title">A 10-Bit 600-MS/s Time-Interleaved SAR ADC With Interpolation-Based Timing Skew Calibration</div>
+    <div><span class = "journal">IEEE Transactions on Circuits and Systems II: Express Briefs</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">This brief presents a 10-bit 600 MS/s 4-channel time-interleaved (TI) successive approximation register analog-to-digital converter (ADC). A background calibration algorithm using Lagrange polynomial interpolation is introduced to calibrate timing skew. It consists of digital detection and adaptive derivative-based correction, employing low filter taps and resulting in hardware reduction. Two reference voltage generators are implemented on-chip to provide a stable reference voltage for the sub-ADCs,...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/icecs49266.2020.9294903">
+    <div class = "title">A 12 bit 8 GS/s Time-Interleaved SAR ADC in 28nm CMOS</div>
+    <div><span class = "journal">2020 27th IEEE International Conference on Electronics, Circuits and Systems (ICECS)</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This paper presents a wideband 12 bit 8 GS/s time-interleaved successive approximation register (SAR) analog-to-digital converter (ADC), featuring a sub-2 radix capacitive digital-to-analog converter (C-DAC) architecture using a 28 nm CMOS technology. A total of 18 500 MHz SAR-ADCs are interleaved to achieve the targeted 8 GS/s sample rate, while incorporating a sub-2 radix architecture with an overrange of 10%. The use of 18 interleaved ADCs enable an extended channel randomization approach, reducing...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2021.3072034">
+    <div class = "title">A Fully Dynamic Low-Power Wideband Time-Interleaved Noise-Shaping SAR ADC</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This article proposes a fully dynamic, low-power, wideband, time-interleaved (TI), noise-shaping (NS) successive-approximation-register (SAR) analog-to-digital converter (ADC) based on the cascade of integrators with feedforward (CIFF) architecture. Both the interleaving operation and the loop filter are implemented by using the fully passive switched-capacitor circuits. The feedforward summation is realized by a multi-path dynamic comparator. The overall noise transfer function (NTF) is highly robust...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tcsi.2019.2901795">
+    <div class = "title">An Energy-Efficient Hierarchical Architecture for Time-Interleaved SAR ADC</div>
+    <div><span class = "journal">IEEE Transactions on Circuits and Systems I: Regular Papers</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">An energy-efficient sampling architecture for time interleaved (TI) successive approximation register (SAR) analog-to-digital converters (ADCs) is proposed. The architecture avoids the use of sampling buffers in order to minimize the number of noise sources on the input signal path and to reduce the power consumption on the track-and-hold (T&H) circuit. In addition, the noise optimization enables a size shrinking on the SAR ADC and, consequently, an extra power saving on the TI-ADC. This last optimization...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tvlsi.2014.2331354">
+    <div class = "title">Power and Bandwidth Scalable 10-b 30-MS/s SAR ADC</div>
+    <div><span class = "journal">IEEE Transactions on Very Large Scale Integration (VLSI) Systems</span>, <span class = "year">2015</span></div>
+    <div class = "abstract">A successive approximation register (SAR) analogto-digital converter (ADC) with a fixed antialiasing frequency that allows tradeoffs between power consumption and signal bandwidth is presented. The ADC, without increasing hardware complexity, can reduce power consumption significantly by skipping MSB conversions when they are unnecessary. By sampling and converting only the difference between two successive input samples, DAC capacitor switching power reduces as oversampling ratio (OSR) increases. For OSR...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2018.2808244">
+    <div class = "title">A 12-Bit 1.6, 3.2, and 6.4 GS/s 4-b/Cycle Time-Interleaved SAR ADC With Dual Reference Shifting and Interpolation</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">This paper demonstrates a multi-bit/cycle successive-approximation register (SAR) analog-to-digital converter (ADC) architecture for low-power and high-speed operation. The proposed dual reference shifting and interpolation technique reduces the power and area overhead of the multi-bit/ cycle SAR architecture, allowing for a higher number of bit quantization for each conversion cycle and thus, a higher conversion rate. To prove the concept, a 12-bit 32-way time-interleaved 4-b/cycle SAR ADC prototype is...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2021.3073976">
+    <div class = "title">A 28-nm 10-b 2.2-GS/s 18.2-mW Relative-Prime Time-Interleaved Sub-Ranging SAR ADC With On-Chip Background Skew Calibration</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This article presents a relative-prime-based time-interleaved (RP TI) sub-ranging successive-approximation register (SAR) analog-to-digital converter (ADC) with on-chip background skew calibration. The proposed calibration aligns the sampling time of every fine ADC (F-ADC) to that of a particular coarse ADC (C-ADC) that works as a reference ADC. To avoid the unwanted calibration tone from the reference ADC, the C-ADC is also time-interleaved to make all samples undergo the same kick back. By setting the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/access.2020.3012699">
+    <div class = "title">A 5 GS/s 29 mW Interleaved SAR ADC With 48.5 dB SNDR Using Digital-Mixing Background Timing-Skew Calibration for Direct Sampling Applications</div>
+    <div><span class = "journal">IEEE Access</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This article presents a 16-channel 5 GS/s time-interleaved (TI) SAR ADC for a direct-sampling receiver that employs a digital-mixing background timing mismatch calibration to compensate for timing-skew errors. It uses a first-order approximation to obtain the derivative of the autocorrelation of the input signal, subsequently used to evaluate the explicit amount of the timing-skew. Therefore, this allows a digital background calibration of the timing-skew, avoiding extra analog circuits. The proposed...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tvlsi.2020.3033415">
+    <div class = "title">A Second-Order Noise-Shaping SAR ADC Using Two Passive Integrators Separated by the Comparator</div>
+    <div><span class = "journal">IEEE Transactions on Very Large Scale Integration (VLSI) Systems</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This brief presents a second-order noise-shaping (NS) successive approximation register (SAR) analog-to-digital converter (ADC) with two passive integrators. Due to the separation of the preamplifier, these two integrators become independent of each other and the size of the second integrator can be reduced. The NS SAR also realizes the zeros optimization of the noise transfer function (NTF). The analysis shows the NS performance of the proposed ADC is insensitive to the gain variation of the multipath...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2018.2862880">
+    <div class = "title">A 0.5-V 12-bit SAR ADC Using Adaptive Time-Domain Comparator With Noise Optimization</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">This paper presents a 0.5-V 12-bit low-voltage power-efficient successive-approximation register (SAR) analog-to-digital converter (ADC) using an adaptive time-domain (ATD) comparator with noise optimization. To be power efficient with different residual input levels ( $\Delta V_{\mathrm {in}}$ ) during conversion, the proposed ATD comparator automatically adjusts its input-referred noise performance rather than consuming the same power for each bit conversion. Considering the noise requirement of 12-bit...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1587/elex.15.20171235">
+    <div class = "title">A 10-bit 1.2 GS/s 45 mW time-interleaved SAR ADC with background calibration</div>
+    <div><span class = "journal">IEICE Electronics Express</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">A 10-bit 1.2 GS/s power efficient time-interleaved successive-approximation-register (SAR) analog-to-digital converter (ADC) is present in this paper. Substrate bias effect depression and output resistance stabilization techniques are provided to enhance the linearity of input buffer. Further, meta-stability restrained trigger comparator is used to enhance the ENOB (effective number of bits) of SAR ADC. Additionally, a digital background calibration technique is proposed to suppress the inter-channel gain,...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tcsii.2018.2849691">
+    <div class = "title">A 14-Bit 500-MS/s Time-Interleaved ADC With Autocorrelation-Based Time Skew Calibration</div>
+    <div><span class = "journal">IEEE Transactions on Circuits and Systems II: Express Briefs</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">This brief presents a two-channel 14-bit 500-MS/s time-interleaved analog-to-digital converter (ADC) with background time skew calibration fabricated in a 0.18- ${\mu }\text{m}$ CMOS process. Time skew is detected with an improved autocorrelation-based strategy and corrected with digitally controlled delay line. Different from traditional strategy, the proposed strategy doesn’t align all the channel ADCs with the reference ADC, but aligns channel ADCs with each other and remains a time interval with the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tcsi.2017.2661481">
+    <div class = "title">A 5-GS/s 10-b 76-mW Time-Interleaved SAR ADC in 28 nm CMOS</div>
+    <div><span class = "journal">IEEE Transactions on Circuits and Systems I: Regular Papers</span>, <span class = "year">2017</span></div>
+    <div class = "abstract">This paper presents a 5-GS/s 12-way 10-b time-interleaved successive approximation register (SAR) ADC for direct sampling receivers. Proper signal and clock distribution along the multiple channels are utilized to mitigate interchannel bandwidth and timing mismatches. A digitally assisted calibration is introduced to remove the interchannel offset, gain, and timing mismatch. The T-type bootstrapped sampling switches minimize the interchannel crosstalk among top-plate sampling SAR channels and the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tvlsi.2015.2448575">
+    <div class = "title">A 0.5 V 1.28-MS/s 4.68-fJ/Conversion-Step SAR ADC With Energy-Efficient DAC and Trilevel Switching Scheme</div>
+    <div><span class = "journal">IEEE Transactions on Very Large Scale Integration (VLSI) Systems</span>, <span class = "year">2016</span></div>
+    <div class = "abstract">This paper describes a 10-bit successive approximation register (SAR) analog-to-digital converter (ADC) with an energy-efficient trilevel alternate switching capacitive digital-to-analog converter (CDAC). The switching scheme of this CDAC preserves the features of the asymmetric-switching CDAC. By narrowing and smoothing the dynamic variation of DAC voltage, the switching scheme diminishes the dynamic offset effect induced by the asymmetric-switching CDAC. The CDAC reduces the capacitor requirement by...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/lascas.2018.8399947">
+    <div class = "title">An 8-bit 3.2GS/S CMOS time-interleaved SAR ADC with non-buffered input demultiplexing</div>
+    <div><span class = "journal">2018 IEEE 9th Latin American Symposium on Circuits &amp; Systems (LASCAS)</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">An 8-bit, 3.2 GS/s, time interleaved (TI) successive approximation register (SAR) analog-to-digital converter (ADC) with a non-buffered hierarchical demultiplexing architecture is proposed and fabricated. Compared to a typical hierarchical TI-ADC, (i) all track-and-hold (T&H) related noise sources and (ii) wide-band amplifiers for buffering of the input signal are avoided. In this way, the proposed solution can improve the signal-to-noise-ratio and reduce power consumption. The concept is demonstrated in...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/icsict49897.2020.9278232">
+    <div class = "title">An Input Frequency Insensitive Minimalism SAR with Semi-Synchronous Logic for Time-Interleaving Applications</div>
+    <div><span class = "journal">2020 IEEE 15th International Conference on Solid-State &amp; Integrated Circuit Technology (ICSICT)</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This paper presents a 1b/cycle, 100-MS/s, 10-b, minimalism single-channel SAR ADC, featured with a 400-MHz effective resolution bandwidth (ERBW), which facilitates it to be embedded into time-interleaved applications. The limited rising time of tracking signal and signal-dependent non-linearity issues have been addressed by an improved bootstrap circuit for the input switch. To enhance the conversion speed, the SAR logic operates in a semi-synchronous mechanism, eliminating the logic delay time from the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.3390/electronics9020375">
+    <div class = "title">A 1 GS/s 12-Bit Pipelined/SAR Hybrid ADC in 40 nm CMOS Technology</div>
+    <div><span class = "journal">Electronics</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">A 1 GS/s 12-bit pipelined/successive-approximation-register (pipelined/SAR) hybrid analog-to-digital converter (ADC) is presented in this paper, where the five most significant bits are resolved by two cascading 2.5-bit multiplying digital-to-analog converters, and the eight least significant bits are determined by a two-channel time-interleaved successive-approximation-register (TI-SAR) quantizer. An integrated input buffer and an operational amplifier with improved voltage efficiency at 1.8 V are adopted...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2014.2361774">
+    <div class = "title">A 1.5 mW 68 dB SNDR 80 Ms/s 2&lt;formula formulatype="inline"&gt; &lt;tex Notation="TeX"&gt;$\times$&lt;/tex&gt;&lt;/formula&gt; Interleaved Pipelined SAR ADC in 28 nm CMOS</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2014</span></div>
+    <div class = "abstract">This paper presents a power-efficient 80 MS/s, 11 bit ENOB ADC. It is realized in 28 nm CMOS and is based on two interleaved pipelined SAR ADCs. It includes an on-chip reference generator and does not require any external components. The total power dissipation is 1.5 mW, resulting in a low-frequency Walden FOM of 9.1 fJ/conv-step and a low-frequency Schreier FOM of 172.2 dB, which is the largest FOM reported to date for sampling frequencies larger than 1 MS/s. The key aspects in achieving this excellent...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2014.2362851">
+    <div class = "title">A 1 GS/s 10b 18.9 mW Time-Interleaved SAR ADC With Background Timing Skew Calibration</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2014</span></div>
+    <div class = "abstract">This paper presents a time-interleaved (TI) SAR ADC which enables background timing skew calibration without a separate timing reference channel and enhances the conversion speed of each SAR channel. The proposed ADC incorporates a flash ADC operating at the full sampling rate of the TI ADC. The flash ADC output is multiplexed to resolve MSBs of the SAR channels. Because the full-speed flash ADC does not suffer from timing skew errors, the flash ADC output is also used as a timing reference to estimate the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.3390/electronics8030305">
+    <div class = "title">A 2.6 GS/s 8-Bit Time-Interleaved SAR ADC in 55 nm CMOS Technology</div>
+    <div><span class = "journal">Electronics</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">This paper presents an eight-channel time-interleaved (TI) 2.6 GS/s 8-bit successive approximation register (SAR) analog-to-digital converter (ADC) prototype in a 55-nm complementary metal-oxide-semiconductor (CMOS) process. The channel-selection-embedded bootstrap switch is adopted to perform sampling times synchronization using the full-speed master clock to suppress the time skew between channels. Based on the segmented pre-quantization and bypass switching scheme, double alternate comparators clocked...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2020.3011753">
+    <div class = "title">A 7-bit 900-MS/s 2-Then-3-bit/cycle SAR ADC With Background Offset Calibration</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This article presents a 7-bit 900-MS/s multi-bit/cycle successive approximation register (SAR) analog-to-digital converter (ADC) with background offset calibration. Unlike prior works that adopt either four capacitive DACs (CDACs) or interpolated resistive DAC to enable 3-bit/cycle operation, the proposed technique uses only two CDACs to realize the same functionality. The number of CDACs is reduced by embedding gain inside the two-path comparators, resulting in reduced power, area, and input loading. In...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.3390/electronics10040421">
+    <div class = "title">A Single-Amplifier Dual-Residue Pipelined-SAR ADC</div>
+    <div><span class = "journal">Electronics</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This work presents a 12 bit 200 MS/s dual-residue pipelined successive approximation registers (SAR) analog-to-digital converter (ADC) with a single open-loop residue amplifier (RA). By using the inherent characteristics of the SAR conversion scheme, the proposed ADC sequentially generates two residue levels from the single RA, which eliminates the need for inter-stage gain-matching calibration. To convert the sequentially generated the two residues, a capacitive interpolating SAR ADC (I-SAR ADC) is also...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.23919/vlsic.2019.8778077">
+    <div class = "title">A 29mW 5GS/s Time-interleaved SAR ADC achieving 48.5dB SNDR With Fully-Digital Timing-Skew Calibration Based on Digital-Mixing</div>
+    <div><span class = "journal">2019 Symposium on VLSI Circuits</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">This paper presents a 5GS/s 16-way Time-Interleaved SAR ADC in 28nm CMOS, proposing a fully-digital background timing-skew calibration based on digital mixing, without adding any extra analog circuits. We implement the sub-channel SAR with a splitting-combined monotonic switching procedure. The prototype ADC achieves 48.5dB SNDR at Nyquist rate, while the power consumption is 29mW leading to a Walden FOM of 26.7fJ/conv-step.</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/asscc.2016.7844139">
+    <div class = "title">A 10-bit 1GS/s 4-way TI SAR ADC with tap-interpolated FIR filter based time skew calibration</div>
+    <div><span class = "journal">2016 IEEE Asian Solid-State Circuits Conference (A-SSCC)</span>, <span class = "year">2016</span></div>
+    <div class = "abstract">This paper presents a 10-bit 1GS/s 4-way time-interleaved (TI) successive approximation register (SAR) analog-to-digital converter (ADC). To reduce the time skew among the TI channels, the master clock based sampling technique is adopted that can effectively suppress the interleaving spurs to −54dB at Nyquist input. Morever, a tap-interpolating fractional delay (TIFD) filters based time skew calibration technique is proposed, which operates at background and can further reduce the interleaving spurs to...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/rme.2006.1689956">
+    <div class = "title">A 6-bit, 1.2 GHz Interleaved SAR ADC in 90nm CMOS</div>
+    <div><span class = "journal">2006 Ph.D. Research in Microelectronics and Electronics</span>, <span class = "year"></span></div>
+    <div class = "abstract">A 6-bit time-interleaved analog-to-digital converter for ultra-wide band applications is proposed. The structure consists of seven successive approximation A/D converters designed to pursue high speed and low power consumption. A merged-capacitor technique is implemented in the DAC, while the Successive Approximations Register is based on a single-row architecture with D-FF's. The converter, designed in ST 90nm CMOS technology exhibits a maximum sampling frequency of 1.2 GHz at 1 V supply with a 500 mV...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/vlsi.design.2010.55">
+    <div class = "title">A 6 bit 800MHz TIADC Based on Successive Approximation in 65nm Standard CMOS Process</div>
+    <div><span class = "journal">2010 23rd International Conference on VLSI Design</span>, <span class = "year">2010</span></div>
+    <div class = "abstract">Applications like ultra-wideband radio, optical communication require sampling rates of at least 500 MS/s with low resolution. The potential energy savings of successive approximation based time-interleaved A-D conversion architecture overrides traditional flash architecture. This paper presents a 6-bit 800 MS/s ADC in 65 nm STMicroelectronics standard CMOS process. The ADC uses 8-channel time interleaved SAR topology and achieves 36 dB SNR and 43 dB SFDR with 13.5 mW power consumption from 1.2 V supply....</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2019.2960476">
+    <div class = "title">A 5-GS/s 158.6-mW 9.4-ENOB Passive-Sampling Time-Interleaved Three-Stage Pipelined-SAR ADC With Analog-Digital Corrections in 28-nm CMOS</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This article presents a 5-GS/s 12-b passive-sampling $8\times $ -interleaved hybrid analog-to-digital converter (ADC) that achieves a low-frequency SFDR/SNDR of 75.2/62.4 dB and a Nyquist SFDR/SNDR of 65.4/58.5 dB. A significant power reduction while attaining a bandwidth in excess of 6 GHz and a high spectral purity are enabled by: 1) an on-chip terminated very fast settling buffer-less input front end; 2) an on-chip clock chain with as low as 11-fs added jitter; 3) an asynchronous three-stage...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1142/s0218126620502643">
+    <div class = "title">A 6.4-GS/s 10-b Time-Interleaved SAR ADC with Time-Skew Immune Sampling Network in 28-nm CMOS</div>
+    <div><span class = "journal">Journal of Circuits, Systems and Computers</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This paper presents a 6.4-GS/s 16-way 10-bit time-interleaved (TI) SAR ADC for wideband wireless applications. A two-stage master–slave hierarchical sampling network, which is immune to the time skew of multi-phase clocks, is introduced to avoid the time-skew calibration for design simplicity and hardware efficiency. To perform low distortion and fast sampling at acceptable power consumption, a linearity- and energy efficiency-improved track-and-hold (T&amp;H) buffer with current-feedback compensation...</div>
+</a>
+
+            </div>
+        </div>
+
+    </body>
+</html>

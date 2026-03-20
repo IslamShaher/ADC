@@ -1,0 +1,63 @@
+// Bootstrapped Sampling Switch - DC Check with CLK High
+// Purpose: Verify DC transfer (vout) when clk is high and vin at 1 V.
+
+simulator lang=spectre
+
+// Include PDK models (same stack as other testbenches)
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rtmom
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_lvt
+
+// Global parameters
+parameters vdd=1.0 vss=0.0
+parameters vcm=0.5
+parameters c_samp=0.4p
+parameters c_load=0.1p
+parameters w_sw=12u l_sw=60n
+parameters w_pchg=2u l_pchg=60n
+parameters w_dis=1u l_dis=60n
+parameters c_boot=150f
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// DC input and clock: both at 1 V
+VIN (vin 0) vsource dc=1.0 type=dc
+VCLK (vclk 0) vsource dc=vdd type=dc
+
+// Bootstrapped sampling switch subcircuit (same as transient testbench)
+// Node order: vin vout clk vdd vss
+subckt boot_sw vin vout clk vdd vss
+nodeset vgate=vdd
+
+Msw (vout vgate vin vss) nch_lvt l=l_sw w=w_sw m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+CBOOT (vgate clk) capacitor c=c_boot
+
+MP_PRE (vgate clk vdd vdd) pch_lvt l=l_pchg w=w_pchg m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+MN_DIS (vgate clk vss vss) nch_lvt l=l_dis w=w_dis m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+MN_CLAMP (vgate vgate vdd vdd) nch_lvt l=l_sw w=(w_sw/4) m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+ends boot_sw
+
+// Load on vout
+CSAMP (vout 0) capacitor c=c_samp
+CLOAD (vout 0) capacitor c=c_load
+
+// Instance of bootstrapped switch
+XSW (vin vout vclk vdd vss) boot_sw
+
+// DC analysis
+dcOp dc
+
+save vin vout vclk XSW:vgate
+

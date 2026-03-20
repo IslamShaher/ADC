@@ -1,0 +1,38 @@
+// SAR ADC: IDEAL reference + IDEAL CDAC (for 9+ ENOB verification)
+// Uses ideal behavioral CDAC - no settling, no mismatch
+
+simulator lang=spectre
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+ahdl_include "../veriloga/sar_phase_and_logic.va"
+ahdl_include "../veriloga/cdac_ideal.va"
+
+parameters vdd=1.0 vss=0.0 fs=50e6 fin=11.0/128.0*50e6
+parameters vin_amp=0.2 vin_dc=0.5 vcm=vref_ideal/2 vref_ideal=0.9
+
+VDD (vdd 0) vsource dc=vdd
+VSS (vss 0) vsource dc=vss
+VCLK (clk 0) vsource type=pulse val0=0 val1=vdd period=1/fs rise=10p fall=10p width=0.5/fs
+VIN (vin 0) vsource type=sine dc=vin_dc ampl=vin_amp freq=fin phase=0
+VCM (vcm 0) vsource dc=vcm
+VREF (vref 0) vsource dc=vref_ideal
+
+XSAR (clk vin v_top vcm sample_sw \
+  dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11 \
+  dac_b_bar0 dac_b_bar1 dac_b_bar2 dac_b_bar3 dac_b_bar4 dac_b_bar5 \
+  dac_b_bar6 dac_b_bar7 dac_b_bar8 dac_b_bar9 dac_b_bar10 dac_b_bar11 \
+  code_out) sar_phase_and_logic Vdd=vdd T_sample=1/fs R_switch_on=1
+
+XCDAC (v_top vref vin sample_sw \
+  dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 \
+  dac_b8 dac_b9 dac_b10 dac_b11) cdac_ideal
+
+R_MEAS (v_top 0) resistor r=1Meg
+C_STAB (v_top 0) capacitor c=0.1p
+
+tran tran stop=128/fs start=0 step=1p maxstep=10p
+
+save vin v_top vref vcm sample_sw code_out clk
+save dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11

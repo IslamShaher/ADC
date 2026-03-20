@@ -1,0 +1,45 @@
+// Differential SAR + transistor CDAC, ideal reference
+// Full-scale differential input, thin-oxide nch/pch switches L=65n
+
+simulator lang=spectre
+
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+include "../cdac_12bit_diff.cir"
+ahdl_include "../veriloga/sar_diff_phase.va"
+
+parameters vdd=1.0 vss=0.0 fs=500e3 fin=11.0/128.0*500e3
+parameters vin_diff_amp=0.4 vcm=0.5 vref_ideal=0.9 cu=2f
+
+VDD (vdd 0) vsource dc=vdd
+VSS (vss 0) vsource dc=vss
+VCLK (clk 0) vsource type=pulse val0=0 val1=vdd period=1/fs rise=10p fall=10p width=0.5/fs
+
+VINP (vinp 0) vsource type=sine dc=vcm ampl=vin_diff_amp/2 freq=fin phase=0
+VINN (vinn 0) vsource type=sine dc=vcm ampl=vin_diff_amp/2 freq=fin phase=180
+
+VREF (vref 0) vsource dc=vref_ideal
+
+XSAR (clk vinp vinn v_top_p v_top_n sample_sw \
+  dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11 \
+  dac_b_bar0 dac_b_bar1 dac_b_bar2 dac_b_bar3 dac_b_bar4 dac_b_bar5 \
+  dac_b_bar6 dac_b_bar7 dac_b_bar8 dac_b_bar9 dac_b_bar10 dac_b_bar11 \
+  code_out) sar_diff_phase Vdd=vdd T_sample=1/fs R_switch_on=1e3 use_sampling_switches=1
+
+XCDAC (v_top_p v_top_n vref vdd vss \
+  dac_b0 dac_b_bar0 dac_b1 dac_b_bar1 dac_b2 dac_b_bar2 dac_b3 dac_b_bar3 \
+  dac_b4 dac_b_bar4 dac_b5 dac_b_bar5 dac_b6 dac_b_bar6 dac_b7 dac_b_bar7 \
+  dac_b8 dac_b_bar8 dac_b9 dac_b_bar9 dac_b10 dac_b_bar10 dac_b11 dac_b_bar11) \
+  cdac_12bit_diff cu=cu w_switch_n=200u w_switch_p=400u l_switch=65n
+
+R_P (v_top_p 0) resistor r=1Meg
+R_N (v_top_n 0) resistor r=1Meg
+C_P (v_top_p 0) capacitor c=100f
+C_N (v_top_n 0) capacitor c=100f
+
+tran tran stop=128/fs start=0 step=1p
+
+save vinp vinn vref v_top_p v_top_n sample_sw code_out clk
+save dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11

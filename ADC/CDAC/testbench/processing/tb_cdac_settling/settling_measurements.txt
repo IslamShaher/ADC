@@ -1,0 +1,10 @@
+CDAC Settling Time Measurement
+======================================================================
+
+Settling time: N/A (could not determine)
+Target: < 1.0 ns
+Status: UNKNOWN
+
+Initial value: 0.000 mV
+Final value: 0.238 mV
+Step size: 0.238 mV

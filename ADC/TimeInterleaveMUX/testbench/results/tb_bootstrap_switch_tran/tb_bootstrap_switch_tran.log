@@ -1,0 +1,107 @@
+
+Cadence (R) Virtuoso (R) Spectre (R) Circuit Simulator
+Version 7.1.1.187.isr11 32bit -- 18 Aug 2009
+Copyright (C) 1989-2009 Cadence Design Systems, Inc. All rights reserved
+        worldwide. Cadence, Virtuoso and Spectre are registered trademarks of
+        Cadence Design Systems, Inc. All others are the property of their
+        respective holders.
+
+Protected by U.S. Patents: 
+        5,610,847; 5,790,436; 5,812,431; 5,859,785; 5,949,992; 5,987,238; 
+        6,088,523; 6,101,323; 6,151,698; 6,181,754; 6,260,176; 6,278,964; 
+        6,349,272; 6,374,390; 6,493,849; 6,504,885; 6,618,837; 6,636,839; 
+        6,778,025; 6,832,358; 6,851,097; 6,928,626; 7,024,652; 7,035,782; 
+        7,085,700; 7,143,021; 7,493,240.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA
+        Security, Inc.
+
+User: root   Host: localhost.localdomain   HostID: 7F0100   PID: 7816
+Memory  available: 7.5191 GB  physical: 8.3771 GB
+CPU(1 of 8):  CPU 0  Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz  2592.003MHz
+
+Simulating `/tmp/ADC/TimeInterleaveMUX/tb_bootstrap_switch_tran.scs' on
+        localhost.localdomain at 6:31:09 AM, Fri Feb 27, 2026 (process id:
+        7816).
+
+Warning from spectre during initial setup.
+    WARNING (SPECTRE-8061): `XSW': Does not have a terminal named `vgate'.
+    WARNING (SPECTRE-8287): Ignoring invalid item `XSW:vgate' in save
+        statement.
+
+
+Circuit inventory:
+              nodes 6
+              bsim4 4     
+          capacitor 3     
+            vsource 4     
+
+Time for parsing: CPU = 478.927 ms, elapsed = 547.734 ms.
+Time accumulated: CPU = 486.925 ms, elapsed = 548.067 ms.
+Peak virtual memory used = 555 Mbytes.
+
+
+******************
+DC Analysis `dcOp'
+******************
+Important parameter values:
+    reltol = 1e-03
+    abstol(I) = 1 pA
+    abstol(V) = 1 uV
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    gmin = 1 pS
+Convergence achieved in 2 iterations.
+Total time required for dc analysis `dcOp': CPU = 1 ms, elapsed = 844.002 us.
+Time accumulated: CPU = 487.925 ms, elapsed = 550.605 ms.
+Peak virtual memory used = 555 Mbytes.
+
+
+************************************************
+Transient Analysis `tran': time = (0 s -> 10 ns)
+************************************************
+
+Notice from spectre during IC analysis, during transient analysis `tran'.
+    Initial condition computed for node vout is in error by 8.87254 mV (1.77451
+        %).
+        Decrease `rforce' to reduce error in computed initial conditions. 
+        However, setting rforce too small may result in convergence
+        difficulties or in the matrix becoming singular.
+
+Important parameter values:
+    start = 0 s
+    outputstart = 0 s
+    stop = 10 ns
+    step = 500 fs
+    maxstep = 200 ps
+    ic = all
+    skipdc = no
+    reltol = 1e-03
+    abstol(V) = 1 uV
+    abstol(I) = 1 pA
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    errpreset = moderate
+    method = traponly
+    lteratio = 3.5
+    relref = sigglobal
+    cmin = 0 F
+    gmin = 1 pS
+
+......9......8......7......6......5......4......3......2......1......0
+Number of accepted tran steps =             238
+Initial condition solution time: CPU = 1 ms, elapsed = 303.03 us.
+Intrinsic tran analysis time:    CPU = 17.997 ms, elapsed = 18.959 ms.
+Total time required for tran analysis `tran': CPU = 18.997 ms, elapsed =
+        19.6049 ms.
+Time accumulated: CPU = 506.922 ms, elapsed = 570.489 ms.
+Peak virtual memory used = 555 Mbytes.
+
+
+Aggregate audit (6:31:10 AM, Fri Feb 27, 2026):
+Time used: CPU = 507 ms, elapsed = 572 ms, util. = 88.6%.
+Time spent in licensing: elapsed = 98.3 ms, percentage of total = 17.2%.
+Virtual memory used = 555 Mbytes.
+spectre completes with 0 errors, 2 warnings, and 1 notice.

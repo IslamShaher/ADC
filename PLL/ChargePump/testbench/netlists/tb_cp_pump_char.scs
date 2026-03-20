@@ -1,0 +1,27 @@
+// Charge Pump Pump Characterization - Tier 1 Connectivity Testbench
+// Purpose: Verify UP/DN pump paths connected; basic I-V; circuit powers up
+// Target: Iup/Idn present; linear range; compliance voltage
+// Uses ideal current sources (no transistor CP yet) - swap for real CP when available
+
+simulator lang=spectre
+
+// No PDK required - ideal Spectre primitives
+// (Add PDK include + charge_pump subcircuit when transistor design exists)
+
+parameters icp=100u
+parameters vmin=0.3 vmax=1.2 vstep=10m
+
+// Ideal charge pump: single UP current source (swap for real CP when available)
+// Current flows from VDD to vtune; VSWEEP sets vtune and sinks the current
+// DC sweep: vary vtune to check compliance (Iup stays constant = good)
+
+VDD (vdd 0) vsource dc=1.0 type=dc
+IUP (vdd vtune) isource dc=icp type=dc
+
+// Voltage source sets vtune and completes DC path; sweep for I-V
+VSWEEP (vtune 0) vsource dc=0.75 type=dc
+
+// DC sweep of output voltage to check linear range and compliance
+dc dc dev=VSWEEP param=dc start=vmin stop=vmax step=vstep
+
+save vtune vdd

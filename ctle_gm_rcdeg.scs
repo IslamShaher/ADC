@@ -1,0 +1,44 @@
+// gm-only CTLE derived from Gondi/Razavi paper concepts.
+// Implemented as a two-path macromodel:
+// - direct gm path sets low-frequency gain
+// - passive RC peaking path drives a second gm cell for high-frequency boost
+// This preserves the paper intent of small LF loss plus boosted gain around Nyquist.
+
+simulator lang=spectre
+
+subckt ctle_gm_rcdeg outp outn inp inn vdd vss
+    parameters gm_dc=1.2m gm_boost=15m \
+               rload=350 lshunt=3n c_load=60f \
+               cpk=50f c_hp=35f rbias_pre=1k \
+               rcm_top=12k rcm_bot=18k
+
+    // Internal common-mode generator: about 0.6 V for 1.0 V supply.
+    RCM_TOP (vdd vcm_int) resistor r=rcm_top
+    RCM_BOT (vcm_int vss) resistor r=rcm_bot
+
+    // Direct path: sets the low-frequency gain/loss target.
+    GDC_P (outp vss inp inn) vccs gm=gm_dc
+    GDC_N (outn vss inn inp) vccs gm=gm_dc
+
+    // Peaking path: series capacitor plus shunt R/C creates a band-limited HF boost path.
+    CPKP (inp hp_p) capacitor c=cpk
+    CPKN (inn hp_n) capacitor c=cpk
+    RBIAS_PRE_P (hp_p vcm_int) resistor r=rbias_pre
+    RBIAS_PRE_N (hp_n vcm_int) resistor r=rbias_pre
+    CHP_P (hp_p vcm_int) capacitor c=c_hp
+    CHP_N (hp_n vcm_int) capacitor c=c_hp
+
+    GHF_P (outp vss hp_p hp_n) vccs gm=gm_boost
+    GHF_N (outn vss hp_n hp_p) vccs gm=gm_boost
+
+    // Resistive load plus optional shunt-peaking inductor.
+    RLOAD_P (vdd nload_p) resistor r=rload
+    LLOAD_P (nload_p outp) inductor l=lshunt
+    RLOAD_N (vdd nload_n) resistor r=rload
+    LLOAD_N (nload_n outn) inductor l=lshunt
+
+    // Output pole / next-stage loading.
+    CLOAD_P (outp vss) capacitor c=c_load
+    CLOAD_N (outn vss) capacitor c=c_load
+
+ends ctle_gm_rcdeg

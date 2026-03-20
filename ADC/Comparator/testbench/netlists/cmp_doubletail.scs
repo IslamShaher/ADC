@@ -1,0 +1,62 @@
+// Double-tail dynamic comparator (Babayan-Mashhadi / Lotfi style), adapted for 65 nm CDAC/SAR use.
+// Ports: (inp inn clk vdd vss outp outn)
+
+simulator lang=spectre
+
+// Include PDK models (reuse CDAC testbench stack)
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_lvt
+
+// Global supply defaults (can be overridden by parameters in testbench)
+parameters vdd=1.0 vss=0.0 vcm=0.5
+
+// Basic sizing (tune later against papers / measurements)
+parameters w_in=2u   l_in=60n   // input pair
+parameters w_tail=4u l_tail=60n // tail devices
+parameters w_latch=2u l_latch=60n
+parameters w_pc=1u   l_pc=60n   // precharge/reset devices
+
+subckt cmp_doubletail (inp inn clk vdd vss outp outn)
+
+// Internal nodes
+// fn/fp : first stage internal nodes
+// clkb  : inverted clock (can be driven externally instead if desired)
+// tail1/tail2 : common source nodes for first and second stage
+node fn fp clkb tail1 tail2
+
+// Local inverter for clkb (small buffer)
+MCLKB1 (clkb clk vdd vdd) pch_25 l=l_pc w=w_pc m=1
+MCLKB2 (clkb clk vss vss) nch_lvt l=l_pc w=w_pc m=1
+
+// First stage differential pair (M1/M2) with tail Mtail1
+// When clk=1 -> evaluation; clk=0 -> precharge/reset
+M1 (fn inp tail1 vss) nch_lvt l=l_in w=w_in m=1
+M2 (fp inn tail1 vss) nch_lvt l=l_in w=w_in m=1
+// Tail device connects common source to vss, gated by clk
+MTAIL1 (tail1 clk vss vss) nch_lvt l=l_tail w=w_tail m=1
+
+// Precharge devices for fn/fp (pull-up to vdd when clk=0)
+MPC_FN (fn clkb vdd vdd) pch_25 l=l_pc w=w_pc m=1
+MPC_FP (fp clkb vdd vdd) pch_25 l=l_pc w=w_pc m=1
+
+// Second stage latch: cross-coupled inverters with tail MTAIL2
+// M5/M6: pMOS at top, M7/M8: nMOS at bottom (cross-coupled)
+
+// pMOS load (precharge / latch)
+M5P (outp fn vdd vdd) pch_25 l=l_latch w=w_latch m=1
+M6P (outn fp vdd vdd) pch_25 l=l_latch w=w_latch m=1
+
+// nMOS latch pair (cross-coupled)
+M5N (outp outn tail2 vss) nch_lvt l=l_latch w=w_latch m=1
+M6N (outn outp tail2 vss) nch_lvt l=l_latch w=w_latch m=1
+// Tail for second stage, gated by clk (regeneration when clk=1)
+MTAIL2 (tail2 clk vss vss) nch_lvt l=l_tail w=w_tail m=1
+
+// Output precharge (optional small pMOS to vdd when clk=0)
+MPC_OP (outp clkb vdd vdd) pch_25 l=l_pc w=w_pc m=1
+MPC_ON (outn clkb vdd vdd) pch_25 l=l_pc w=w_pc m=1
+
+ends cmp_doubletail
+

@@ -1,0 +1,40 @@
+// Flipped Voltage Follower (FVF) - Figure 2b from paper
+// "A New Low-Voltage CMOS Unity-Gain Buffer"
+// ISCAS 2006
+//
+// CORRECTED Circuit Description:
+// - M2: PMOS source follower (Gate=IN, Source=OUT, Drain=node Y)
+// - M3: PMOS device (Gate=node Y, Source=OUT, Drain=VDD)
+// - Ib: Current source (Y to VSS)
+//
+// This circuit can source large current but sinking is limited by Ib
+//
+// Device Sizes (from paper, 0.5μm technology):
+// - pMOS: W/L = 45/0.6 μm (for both M2 and M3)
+// - Bias current: Ib = 20 μA
+// - Supply: VDD = 1.5V
+
+simulator lang=spectre
+
+subckt fvf_only vout vin vdd vss
+    parameters w_pmos=400u l_pmos=2.0u ibias=3.0m w_m3=700u l_m3=2.0u
+    // w_m3 wider and l_m3 longer than M2 to keep M3 in saturation and reduce gds
+    
+    // M2: PMOS source follower - main amplifying device
+    // Gate at VIN, Source at VOUT (output), Drain at node Y
+    // This is a source follower configuration
+    M2 (vout vin vy vdd) pch l=l_pmos w=w_pmos m=1
+    
+    // M3: PMOS device - provides feedback/low output resistance
+    // Gate at node Y (M2 drain), Source at VDD, Drain at VOUT (output)
+    // NOT diode-connected! Gate is driven by node Y
+    // For PMOS: Source (higher voltage) at VDD, Drain (lower voltage) at VOUT
+    // Wider and longer than M2 to improve VDS margin, keep in saturation, and reduce gds
+    M3 (vout vy vdd vdd) pch l=l_m3 w=w_m3 m=1
+    
+    // Ib: Current source - sets bias current
+    // Provides bias for M2
+    // Top terminal at node Y (M2 drain), Bottom at VSS
+    IBIAS (vy vss) isource dc=ibias type=dc
+    
+ends fvf_only

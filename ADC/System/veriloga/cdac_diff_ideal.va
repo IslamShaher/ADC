@@ -1,0 +1,59 @@
+// Ideal differential CDAC: ideal caps, ideal switches, ideal reference
+// v_top_p = V_sampled_p - (code/4095)*Vref
+// v_top_n = V_sampled_n - ((4095-code)/4095)*Vref
+// vdiff = v_top_p - v_top_n = V_sampled_diff - (2*code/4095-1)*Vref
+
+`include "disciplines.vams"
+`include "constants.vams"
+
+module cdac_diff_ideal(v_top_p, v_top_n, vref, vinp, vinn, sample_sw,
+    ctrl0, ctrl1, ctrl2, ctrl3, ctrl4, ctrl5, ctrl6, ctrl7,
+    ctrl8, ctrl9, ctrl10, ctrl11);
+
+    inout v_top_p, v_top_n, vref, vinp, vinn;
+    input sample_sw;
+    input ctrl0, ctrl1, ctrl2, ctrl3, ctrl4, ctrl5, ctrl6, ctrl7;
+    input ctrl8, ctrl9, ctrl10, ctrl11;
+
+    electrical v_top_p, v_top_n, vref, vinp, vinn, sample_sw;
+    electrical ctrl0, ctrl1, ctrl2, ctrl3, ctrl4, ctrl5, ctrl6, ctrl7;
+    electrical ctrl8, ctrl9, ctrl10, ctrl11;
+
+    real V_sampled_p, V_sampled_n;
+    integer code;
+
+    analog begin
+        @(initial_step) begin
+            V_sampled_p = 0.0;
+            V_sampled_n = 0.0;
+        end
+        @(cross(V(sample_sw) - 0.5, -1)) begin
+            V_sampled_p = V(vinp);
+            V_sampled_n = V(vinn);
+        end
+
+        code = 0;
+        if (V(ctrl11) > 0.5)  code = code + 2048;
+        if (V(ctrl10) > 0.5)  code = code + 1024;
+        if (V(ctrl9) > 0.5)   code = code + 512;
+        if (V(ctrl8) > 0.5)   code = code + 256;
+        if (V(ctrl7) > 0.5)   code = code + 128;
+        if (V(ctrl6) > 0.5)   code = code + 64;
+        if (V(ctrl5) > 0.5)   code = code + 32;
+        if (V(ctrl4) > 0.5)   code = code + 16;
+        if (V(ctrl3) > 0.5)   code = code + 8;
+        if (V(ctrl2) > 0.5)   code = code + 4;
+        if (V(ctrl1) > 0.5)   code = code + 2;
+        if (V(ctrl0) > 0.5)   code = code + 1;
+
+        if (V(sample_sw) > 0.5) begin
+            // Sample phase: track vinp/vinn
+            I(v_top_p) <+ (V(vinp) - V(v_top_p)) / 10e3;
+            I(v_top_n) <+ (V(vinn) - V(v_top_n)) / 10e3;
+        end else begin
+            // Conversion: DAC output
+            I(v_top_p) <+ (V_sampled_p - (code / 4095.0) * V(vref) - V(v_top_p)) / 10e3;
+            I(v_top_n) <+ (V_sampled_n - ((4095.0 - code) / 4095.0) * V(vref) - V(v_top_n)) / 10e3;
+        end
+    end
+endmodule

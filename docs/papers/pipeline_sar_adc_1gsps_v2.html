@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title translate = "en:title">Sci-Hub: the article is not available through Sci-Hub. What can I do?</title>
+        <meta charset = "UTF-8">
+        <meta name = "viewport" content = "width=device-width">
+    </head>
+    <body>
+
+        <style>
+
+    @import url('/styles/Atkinson.css');
+    @import url('/styles/Overpass.css');
+
+    html { font-size: 12px }
+
+    @media only screen and (min-width: 1400px) { html { font-size: 13px } }
+    @media only screen and (min-width: 1600px) { html { font-size: 14px } }
+    @media only screen and (min-width: 1800px) { html { font-size: 16px } }
+    @media only screen and (min-width: 2048px) { html { font-size: 18px } }
+
+    @media only screen and (max-height: 600px) { html { font-size: 10px } }
+
+    body {font-family: 'Atkinson Hyperlegible Mono', 'Overpass Mono', monospace; background-color: white; margin: 0; padding: 0 }
+
+    a {text-decoration: none; color: #c9211e}
+
+    fixed-width {margin: 0 auto; padding: 2.33rem; max-width: 2048px; overflow-x: hidden; display: block }
+
+    .vertical,
+    row-split     { display: flex; flex-direction: column; align-items: center }
+    column-split  { display: flex; width: 100% }
+    column-center { flex-grow: 1 }
+
+    mobile-content { display: none }
+    mobile-content.wide column-split > * { margin-left: 2rem }
+    mobile-content.wide .picture { overflow: hidden; max-height: 30rem; }
+
+    block-rounded { border: dotted 2px #ccc; border-radius: 2rem; flex-grow: 1; margin: 0; place-items: center; display: grid; font-size: 1.33rem }
+    block-space   { margin-top: 3rem; display: block }
+
+    header-small  { font-size: 1.66rem; font-weight: bold; margin: 1rem; color: #c9211e}
+
+    block-rounded.info    { display: block; padding: 2.88rem; font-size: 1.22rem }
+    block-rounded.info h1 { font-size: 1.66rem; color: #333;  margin-bottom: 2rem; font-weight: bold; color: #333 }
+
+    block-date       { display: block; padding: 1rem; margin-right: 1.88rem;  max-width: fit-content; max-height: fit-content; text-align: center; color: white; border-radius: 1rem; font-size: 1.66rem; font-weight: bold; }
+
+    block-date.black { background-color: black; }
+    block-date.red   { background-color: #c9211e; }
+    block-date.white { border: dotted 2px #c9211e; background-color: white; color: #c9211e }
+
+    block-date .number { font-size: 2rem }
+
+    .yes { display: inline-block }
+    .no  { display: none }
+
+    @media only screen and (max-width: 1024px)
+    {
+        fixed-width { padding: 1.88rem }
+
+        column-split   { justify-content: space-around; align-items: center }
+        mobile-content { display: block; margin: 3rem 3rem 0 0 }
+    }
+
+    @media only screen and (max-width: 640px)
+    {
+        fixed-width { padding: 0.88rem }
+
+        mobile-content.wide { display: none }
+        mobile-content { margin-right: 0; }
+
+        block-rounded { margin: 0 1rem;  }
+    }
+
+    @media only screen and (max-width: 480px)
+    {
+        fixed-width { padding: 0 }
+    }
+
+</style>
+
+<script>
+
+    function local(id) { return document.querySelector(".messages ." + id).innerText  }
+
+</script>
+
+        <style type = "text/css">
+
+            body { background-color: #eee; }
+
+            fixed-width { width: fit-content; padding: 6rem; max-width: 800px; background-color: white; border-radius: 2rem; border: dashed 4.8rem #eee }
+            
+            .from img { border: dotted 2px #aaa; border-radius: 50%; width: 8rem }
+
+            .paper { margin: 3rem auto; width: fit-content; justify-items: left; padding: 2rem; border: dashed 2px #bbb; font-size: 1.22rem; background-color: #fafafa; }
+            .paper .title { font-size: 1.55rem; margin: 1rem 0 }
+            .paper .doi   { margin-top: 2rem }
+            .paper a { color: #777 }
+            .paper a .arrow { display: none }
+            .paper a:hover { margin-left: 0.88rem; }
+            .paper a:hover .arrow { display: inline-block }
+
+            .message { margin-left: 3rem; font-size: 1.22rem; padding: 1rem; border: 0 }
+
+            .info    { font-size: 1.22rem; border: 0; padding: 1rem 0 1rem 1rem; text-align: left; }
+            .info p  { margin:0; padding: 0 }
+            .info a  { display: inline-block; padding: 0.1rem 0.8rem; border-radius: 0.8rem;  background-color: #c9211e; color: white; font-weight: bold }
+            .info a:hover { background-color: white; border: dashed 1px #c9211e; color: #c9211e  }
+            .info b  { color: #c9211e; }
+
+            .header { color: #c9211e; font-size: 3rem; font-weight: bold; margin-top: 2rem }
+
+            .openaccess { background: white; padding: 2rem; margin: 2rem 1rem 4rem 4rem; border: dashed 1px #aaa }
+            .openaccess a { background: none; color: #c9211e; padding: 0;; }
+            .openaccess a:hover { background-color: green; color: white; border-color: green; padding: 0.1rem 0.8rem; }
+
+            .similar { margin: 8rem 2rem 8rem 6rem; display: block }
+
+            .similar .header { font-size: 3.8rem; color: #c9211e; font-weight: bold; display: grid; align-items: center; text-align: center; }
+            .similar .explanation { font-size: 1.22rem; background-color: white; border-radius: 2rem; border: dashed 2.8rem #eee; padding: 3rem 0; margin-left: 4%; text-align: center; }
+
+            .similar .columns { display: flex; flex-wrap: wrap; justify-content: center; }
+            .similar .columns div { width: 41%; max-width: 1024px; min-width: 680px; }
+
+            .similar .list {display: flex; flex-wrap: wrap; max-width: 100vw; justify-content: center;}
+
+            .similar .article {display: block; margin: 4rem 4% 0 0; width: 41%; max-width: 1024px; min-width: 640px; height: fit-content; padding: 1.23rem; border: solid 2px #eee; border-radius: 1rem; box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px; color: black; text-decoration: none; background-color: white; }
+            .similar .article .time,
+            .similar .article .geo   {color: #888; font-weight: bold; font-size: 1.23rem; width: fit-content}
+            .similar .article .title {font-size: 1.66rem; margin: 1rem 0 1rem 0}
+            .similar .article .journal {font-size: 1.33rem;}
+            .similar .article .year {font-size: 1.33rem;}
+            .similar .article .abstract {margin-top: 1.23rem; font-size: 1.22rem; text-align: justify;}
+            .similar .article:hover {border: dashed 2px #888}
+
+            @media only screen and (max-width: 1800px)
+            {
+                fixed-width { max-width: 640px; }
+            }
+
+            @media only screen and (max-width: 1600px)
+            {
+                .similar .header { margin-bottom: 3rem; }
+            }
+
+        </style>
+
+        <fixed-width>
+
+            <column-split>
+                <div class = "from"><a href = "/"><img src = "/pictures/ravenround.gif"></a></div>
+                <block-rounded class = "message" translate = "en:message">Alas, the following paper is not yet available in my database:</block-rounded>
+            </column-split>
+
+            <block-rounded class = "paper">
+
+                <div class = "title">A 12-Bit 1 GS/s RF Sampling Pipeline-SAR ADC With Harmonic Injecting Cross-Coupled Pair Achieving 7.5 fj/Conv-Step</div>
+
+                <div>IEEE Transactions on Circuits and Systems I: Regular Papers, 2022</div>
+
+                <div class = "abstract">We present an RF sampling 1 GS/s 12-bit single-channel successive approximation register (SAR) assisted pipeline analog to digital converter (ADC). A novel Harmonic-injecting Cross-Coupled Pair (HXCP) is proposed in a <inline-formula xmlns:mml="http://www.w3.org/1998/Math/MathML" xmlns:xlink="http://www.w3.org/1999/xlink"> <tex-math notation="LaTeX">$\text{G}_{\text {m}}$ </tex-math></inline-formula> -R based residue amplifier design as a critical part of the presented ADC. This technique overcomes the...</div>
+
+                <div class = "doi"><a target = "_blank" href = "//doi.org/10.1109/tcsi.2022.3169508">10.1109/tcsi.2022.3169508 <span class = "arrow">&rarr;</span></a></div>
+
+            </block-rounded>
+
+            <block-rounded class = "info " translate = "en:recent">The paper is recent: it was published after 2021. Recent papers are mostly unavailable since automatic download doesn't work on them.</block-rounded>
+
+            <block-rounded class = "info openaccess" style = "display:none">
+                <p><span  translate = "en:openaccess">O! According to the OpenAlex index, the paper is open access and should be accessible for free on publisher website. You can try to download it</span> <a target = "blank" href = "" translate = "en:here">here</a>. <span translate = "en:warning">But there is no guarantee, because this index often contains errors.</span></p>
+            </block-rounded>
+
+            <div class = "header" translate = "en:question">What can I do?</div>
+
+            <block-rounded class = "info">
+
+                <p translate = "en:todo">You can request such paper through <a target = "blank" href = "//sci-net.xyz/">Sci-Net platform</a>. Most papers, except some rare cases, are uploaded on request within a few minutes.</p>
+                
+                <p style = "margin-top: 2rem" translate = "en:goal">...after request is solved, the paper will become available on Sci-Hub <b>for free to everyone</b>. Therefore, by using the platform you help Sci-Hub grow and increase the amount of research papers available open access.</p>
+
+            </block-rounded>
+
+        </fixed-width>
+    
+        <div class = "similar" >
+
+            <div class = "columns">
+                <div class = "header" translate = "en:similar">similar<br>articles</div>
+
+                <div class = "explanation" translate = "en:alternatives">There are a number of similar articles that are present in Sci-Hub database. You might find them interesting</div>
+            </div>
+
+            <div class = "list">
+                <a class = "article" target = "blank" href = "/10.1109/cicc51472.2021.9431535">
+    <div class = "title">A 1GS/s 82dB Peak-SFDR 12b Single-Channel Pipe-SAR ADC with Harmonic-Injecting Cross-Coupled-Pair and Fast N-replica Bootstrap Switch Achieving 7.5fj/conv-step</div>
+    <div><span class = "journal">2021 IEEE Custom Integrated Circuits Conference (CICC)</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">High-speed medium-resolution ($\geq$ 10bits) ADCs enable direct RF sampling transceivers, which eliminate mixers and hence the troublesome mixing spurs. However, one major limitation of direct RF sampling is its limited SFDR/SNDR at RF frequencies mainly due to the challenge in designing a single-channel ADC with high speed and high linearity. This paper presents a 1GHz-ERBW 1GS/s 12b single-channel Pipe-SAR ADC with an peak SFDR 82dB and SNDR of 60.7dB at Nyquist input. As shown in Fig.1. The proposed...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2019.2948170">
+    <div class = "title">A Temperature-Stabilized Single-Channel 1-GS/s 60-dB SNDR SAR-Assisted Pipelined ADC With Dynamic Gm-R-Based Amplifier</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">A temperature-stabilized 12-bit single-channel successive approximation register (SAR)-assisted pipelined analog-to-digital converter (ADC) running at 1 GS/s with Nyquist signal to noise and distortion ratio (SNDR) above 60 dB is presented. The ADC uses a three-stage (4 b-4 b-6 b) SAR-assisted pipeline hybrid architecture to achieve an attractive energy efficiency along with an extended sampling rate. A high-linearity open-loop Gm-R-based residue amplifier (RA) with both complete-settled and dynamic...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.3390/electronics10040421">
+    <div class = "title">A Single-Amplifier Dual-Residue Pipelined-SAR ADC</div>
+    <div><span class = "journal">Electronics</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This work presents a 12 bit 200 MS/s dual-residue pipelined successive approximation registers (SAR) analog-to-digital converter (ADC) with a single open-loop residue amplifier (RA). By using the inherent characteristics of the SAR conversion scheme, the proposed ADC sequentially generates two residue levels from the single RA, which eliminates the need for inter-stage gain-matching calibration. To convert the sequentially generated the two residues, a capacitive interpolating SAR ADC (I-SAR ADC) is also...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/icecs49266.2020.9294903">
+    <div class = "title">A 12 bit 8 GS/s Time-Interleaved SAR ADC in 28nm CMOS</div>
+    <div><span class = "journal">2020 27th IEEE International Conference on Electronics, Circuits and Systems (ICECS)</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This paper presents a wideband 12 bit 8 GS/s time-interleaved successive approximation register (SAR) analog-to-digital converter (ADC), featuring a sub-2 radix capacitive digital-to-analog converter (C-DAC) architecture using a 28 nm CMOS technology. A total of 18 500 MHz SAR-ADCs are interleaved to achieve the targeted 8 GS/s sample rate, while incorporating a sub-2 radix architecture with an overrange of 10%. The use of 18 interleaved ADCs enable an extended channel randomization approach, reducing...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/esscirc.2019.8902892">
+    <div class = "title">A 625MS/s, 12-Bit, SAR Assisted Pipeline ADC with Effective Gain Analysis for Inter-stage Ringamps</div>
+    <div><span class = "journal">ESSCIRC 2019 - IEEE 45th European Solid State Circuits Conference (ESSCIRC)</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">Ring amplifier has been shown as an alternative to an OTA for its low power consumption and large output swing in low-voltage, deep nanoscale CMOS processes. The robustness of the ring amplifier is an important consideration for its application in products. A transient amplification analysis in this paper reveals the difference between the DC gain and the effective gain of the ring amplifier at different output voltages. This non-linear gain error varies with process corner, supply voltage and temperature...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2020.3033931">
+    <div class = "title">A 40-MHz Bandwidth 75-dB SNDR Partial-Interleaving SAR-Assisted Noise-Shaping Pipeline ADC</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This article presents a successive approximation register (SAR)-assisted noise-shaping (NS) pipeline analog-to-digital converter (ADC) incorporating various techniques to improve its bandwidth (BW), energy efficiency, and robustness. A multiple-input dynamic amplifier is used for both residue amplification and error feedback (EF) summation, thus realizing a 1st-order NS with low power consumption. An additional residue feed-forward (FF) path is introduced in the 2nd-stage SAR ADC to compensate for the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/iscas.2018.8351064">
+    <div class = "title">A Low-Power 12-bit 2GS/s Time-Interleaved Pipelined-SAR ADC in 28nm CMOS Process</div>
+    <div><span class = "journal">2018 IEEE International Symposium on Circuits and Systems (ISCAS)</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">This paper presents a low-power 2-channel 12-bit 2GS/S time-interleaved pipelined-SAR ADC in 28nm CMOS process. The design adopts SHA-less front-end, capacitor sharing between stages, current-reused and ping-pong operated MDAC amplifier, and hybrid reference buffer to reduce power consumption and optimize performance. Pre-layout simulation with noise shows that the proposed ADC achieves SNDR and SFDR of 64.1dB and 69.5dB respectively at Nyquist frequency. The effective resolution bandwidth is extended to...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.3390/electronics9020375">
+    <div class = "title">A 1 GS/s 12-Bit Pipelined/SAR Hybrid ADC in 40 nm CMOS Technology</div>
+    <div><span class = "journal">Electronics</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">A 1 GS/s 12-bit pipelined/successive-approximation-register (pipelined/SAR) hybrid analog-to-digital converter (ADC) is presented in this paper, where the five most significant bits are resolved by two cascading 2.5-bit multiplying digital-to-analog converters, and the eight least significant bits are determined by a two-channel time-interleaved successive-approximation-register (TI-SAR) quantizer. An integrated input buffer and an operational amplifier with improved voltage efficiency at 1.8 V are adopted...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1007/s10470-015-0648-2">
+    <div class = "title">Design of a 12.8 ENOB, 1 kS/s pipelined SAR ADC in 0.35-μm CMOS</div>
+    <div><span class = "journal">Analog Integrated Circuits and Signal Processing</span>, <span class = "year">2015</span></div>
+    <div class = "abstract">This paper presents a 15-bit, two-stage pipelined successive approximation register analog-to-digital converter (ADC) suitable for low-power, cost-effective sensor readout circuits. The use of aggressive gain reduction in the residue amplifier combined with a suitable capacitive array DAC topology in the second stage simplifies the design of the operational transconductance amplifier while eliminating excessive capacitive load and consequent power consumption. An elaborate power consumption analysis of the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/asscc.2015.7387506">
+    <div class = "title">A 12-bit 104-MS/s SAR ADC in 28nm CMOS for digitally-assisted wireless transmitters</div>
+    <div><span class = "journal">2015 IEEE Asian Solid-State Circuits Conference (A-SSCC)</span>, <span class = "year">2015</span></div>
+    <div class = "abstract">A 12b 104MS/s successive approximation register analog-to-digital converter (SAR ADC) is presented for a digitally-assisted wireless transmitter system for use in cellular applications. A power-on calibration technique is implemented to correct capacitor DAC mismatch and reduce capacitor size, thereby relaxing the current consumption of the input buffer and reference generator. The total capacitor size is reduced to 0.6pF from 3.6pF required for 12-bit matching. The ADC analog core area is 0.003mm2. After...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tcsi.2020.3037295">
+    <div class = "title">A 91.0-dB SFDR Single-Coarse Dual-Fine Pipelined-SAR ADC With Split-Based Background Calibration in 28-nm CMOS</div>
+    <div><span class = "journal">IEEE Transactions on Circuits and Systems I: Regular Papers</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This paper presents a single-coarse dual-fine architecture that improves energy-efficiency of pipelined-SAR analog-to-digital converters (ADCs). A coarse and fast sub-ADC is used to quantize the most significant bits (MSBs), which are encoded with a proposed residue transformation method to control the residue generation of the first stages in two fine channels. The residue voltages generate on the capacitive digital-to-analog converters (C-DACs) of split fine channels directly without successive...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2021.3053893">
+    <div class = "title">A 4-GS/s 10-ENOB 75-mW Ringamp ADC in 16-nm CMOS With Background Monitoring of Distortion</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">A 4× interleaved pipelined ADC for direct-RF sampling applications is presented. It leverages the performance advantages of ring amplifiers to unlock greater architectural freedom. The first pipeline stage MDAC with a “passive-hold” mode eliminates the sub-ADC sampling path and associated problems. A high-speed ringamp topology employs digital bias control, robust common-mode feedback (CMFB), and an elegant self-resetting behavior. An asynchronous, event-driven timing control system improves several...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tcsi.2020.3006149">
+    <div class = "title">A 12-Bit 125-MS/s 2.5-Bit/Cycle SAR-Based Pipeline ADC Employing a Self-Biased Gain Boosting Amplifier</div>
+    <div><span class = "journal">IEEE Transactions on Circuits and Systems I: Regular Papers</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This paper introduces a 12 bit 2.5 bit/cycle SAR-based pipeline ADC employing a self-bias gain boosting amplifier. The single-stage amplifier achieves a low-frequency gain of 37 dB, while consuming 1.3 mW of power consumption with 1.3 V of analog power supply. A 2.5 bit/cycle SAR ADC realizes as the sub-ADC in each stage, and reduces both power consumption and silicon area. A two-channel sampling architecture is employed to double the sampling rate and thereby maximize circuit efficiency. A digital...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1587/elex.10.20130047">
+    <div class = "title">A novel redundant pipelined successive approximation register ADC</div>
+    <div><span class = "journal">IEICE Electronics Express</span>, <span class = "year">2013</span></div>
+    <div class = "abstract">This paper presents a 12-bit 100MS/s time-interleaved successive approximation register (SAR) ADC designed for intermediate frequency 3G receivers. The 12-bit 100MS/s 2-channel ADC with voltage-controlled delay lines (VCDLs) based time-domain comparator is designed in 65nm CMOS, single-channel 12-bit 50MS/s pipelined SAR ADC consists of a 6-bit MDAC first stage and a 7-bit SAR ADC second stage, the operational amplifier is shared between the two channels for low power dissipation. A novel redundant SAR ADC...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tcsi.2017.2661481">
+    <div class = "title">A 5-GS/s 10-b 76-mW Time-Interleaved SAR ADC in 28 nm CMOS</div>
+    <div><span class = "journal">IEEE Transactions on Circuits and Systems I: Regular Papers</span>, <span class = "year">2017</span></div>
+    <div class = "abstract">This paper presents a 5-GS/s 12-way 10-b time-interleaved successive approximation register (SAR) ADC for direct sampling receivers. Proper signal and clock distribution along the multiple channels are utilized to mitigate interchannel bandwidth and timing mismatches. A digitally assisted calibration is introduced to remove the interchannel offset, gain, and timing mismatch. The T-type bootstrapped sampling switches minimize the interchannel crosstalk among top-plate sampling SAR channels and the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2015.2463094">
+    <div class = "title">A 1 mW 71.5 dB SNDR 50 MS/s 13 bit Fully Differential Ring Amplifier Based SAR-Assisted Pipeline ADC</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2015</span></div>
+    <div class = "abstract">This paper presents a 13 bit 50 MS/s fully differential ring amplifier based SAR-assisted pipeline ADC, implemented in 65 nm CMOS. We introduce a new fully differential ring amplifier, which solves the problems of single-ended ring amplifiers while maintaining the benefits of high gain, fast slew based charging and an almost rail-to-rail output swing. We implement a switched-capacitor (SC) inter-stage residue amplifier that uses this new fully differential ring amplifier to give accurate amplification...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/esscirc.2015.7313891">
+    <div class = "title">A 23fJ/conv-step 12b 290MS/s time interleaved pipelined SAR ADC</div>
+    <div><span class = "journal">ESSCIRC Conference 2015 - 41st European Solid-State Circuits Conference (ESSCIRC)</span>, <span class = "year">2015</span></div>
+    <div class = "abstract">This paper describes the techniques used in the design of a 12-bit 290MS/s two stage time interleaved (TI) SAR ADC that minimizes the sampling skew and gain mismatches between multiple high resolution cores without the need for background digital calibration. A timing scheme which allows sharing of a single reference buffer and optimal distribution of conversion time among MSB and LSB bits is used. Further optimization in power is achieved by use of a process, voltage and temperature (PVT) invariant...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tvlsi.2019.2912887">
+    <div class = "title">A 43.6-dB SNDR 1-GS/s 3.2-mW SAR ADC With Background-Calibrated Fine and Coarse Comparators in 28-nm CMOS</div>
+    <div><span class = "journal">IEEE Transactions on Very Large Scale Integration (VLSI) Systems</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">This paper presents a 1-GS/s 3.2-mW 8-bit successive approximation register (SAR) analog-to-digital converter (ADC) using background-calibrated coarse and fine comparators. A coarse and fine comparator scheme is proposed for the bit cycling procedure of MSBs and LSBs to reduce the power consumption. By employing a capacitive digital-to-analog converter (DAC) with redundancy, the decision errors of the coarse comparators due to the thermal noise can be tolerated. Therefore, coarse comparators can have...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/asscc.2015.7387462">
+    <div class = "title">A 1.2-GS/s 8-bit two-step SAR ADC in 65-nm CMOS with passive residue transfer</div>
+    <div><span class = "journal">2015 IEEE Asian Solid-State Circuits Conference (A-SSCC)</span>, <span class = "year">2015</span></div>
+    <div class = "abstract">A hybrid 2b-1b/cycle, two-step asynchronous SAR ADC exploiting the passive residue transfer technique is reported in this paper. The removal of the residue amplifier results in much savings in the time and power consumed for the residue transfer process. Moreover, the 2b-1b/cycle conversion scheme assisted by the asynchronous time allocation during the bit cycles further enhances the conversion speed. Fabricated in a 65-nm CMOS process, the prototype ADC measured an SNDR of 43.7 dB and an SFDR of 58.1 dB...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/iscas.2018.8351074">
+    <div class = "title">A 800 MS/s, 12-Bit, Ringamp-Based SAR assisted Pipeline ADC with Gain Error Cancellation</div>
+    <div><span class = "journal">2018 IEEE International Symposium on Circuits and Systems (ISCAS)</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">A SAR assisted pipeline ADC with an inter-stage ring amplifier is an energy efficient structure. The ring amplifier is an alternative to an OTA for its low power consumption and large output swing. To improve the accuracy of the common-mode feedback circuit and speed up the settling of the ring amplifier, an improved bias-enhanced ring amplifier is proposed. Additionally, to alleviate the loss of the ring amplifier's DC gain in the nanoscale CMOS process and to migrate the dynamic offset caused by the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2014.2361774">
+    <div class = "title">A 1.5 mW 68 dB SNDR 80 Ms/s 2&lt;formula formulatype="inline"&gt; &lt;tex Notation="TeX"&gt;$\times$&lt;/tex&gt;&lt;/formula&gt; Interleaved Pipelined SAR ADC in 28 nm CMOS</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2014</span></div>
+    <div class = "abstract">This paper presents a power-efficient 80 MS/s, 11 bit ENOB ADC. It is realized in 28 nm CMOS and is based on two interleaved pipelined SAR ADCs. It includes an on-chip reference generator and does not require any external components. The total power dissipation is 1.5 mW, resulting in a low-frequency Walden FOM of 9.1 fJ/conv-step and a low-frequency Schreier FOM of 172.2 dB, which is the largest FOM reported to date for sampling frequencies larger than 1 MS/s. The key aspects in achieving this excellent...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2018.2808244">
+    <div class = "title">A 12-Bit 1.6, 3.2, and 6.4 GS/s 4-b/Cycle Time-Interleaved SAR ADC With Dual Reference Shifting and Interpolation</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">This paper demonstrates a multi-bit/cycle successive-approximation register (SAR) analog-to-digital converter (ADC) architecture for low-power and high-speed operation. The proposed dual reference shifting and interpolation technique reduces the power and area overhead of the multi-bit/ cycle SAR architecture, allowing for a higher number of bit quantization for each conversion cycle and thus, a higher conversion rate. To prove the concept, a 12-bit 32-way time-interleaved 4-b/cycle SAR ADC prototype is...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/iscas51556.2021.9401056">
+    <div class = "title">An 11-Bit 500 MS/s Two-Step SAR ADC with Non-Attenuated Passive Residue Transfer</div>
+    <div><span class = "journal">2021 IEEE International Symposium on Circuits and Systems (ISCAS)</span>, <span class = "year">2021</span></div>
+    <div class = "abstract">This paper presents an 11-bit 500 MS/s two-step SAR ADC with non-attenuated passive residue transfer for high-speed and high-resolution operations. The proposed partial interleaved CDACs scheme in the second stage reduces the parasitic capacitance for the first stage. The comparator reusing scheme avoids the complex calibration of each offset for multi-comparators. An edge-detected calibrator is adopted to achieve low power and a constant calibrated voltage in the calibration of interstage gain error and...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2019.2919161">
+    <div class = "title">A Calibration-Free 13-Bit 10-MS/s Full-Analog SAR ADC With Continuous-Time Feedforward Cascaded Op-Amps</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">This paper presents a calibration-free 13-bit 10-MS/s full-analog successive-approximation-register analog-to-digital converter (SAR ADC) in 40-nm CMOS, which fully utilizes the timing and power budgets in a bit-conversion cycle by eliminating the digital circuits entirely. Continuous-time feedforward cascaded (CTFC) op-amps are proposed to enhance the residue power without the necessity of high-precision quantizers. As opposed to the residue amplifiers (RAs) in multi-step/pipelined ADCs, the CTFC op-amps...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/iscas.2019.8702383">
+    <div class = "title">A 500-MS/s 13-Bit SAR-Assisted Time-Interleaved Digital-Slope ADC</div>
+    <div><span class = "journal">2019 IEEE International Symposium on Circuits and Systems (ISCAS)</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">This paper presents a successive-approximation-register (SAR)-assisted time-interleaved digital-slope analog-to-digital converter (ADC), which takes advantage of both moderate conversion speed of the SAR ADC and low noise of the digital-slope ADC. A coarse SAR ADC is pipelined with 4 channels of digital-slope fine ADC through passive residue transfer for speed, precision and power optimization. A charge sharing-based implementation of the digital-slope ADC eliminates the need for power-consuming on-chip...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/cicc.2017.7993696">
+    <div class = "title">A pipelined SAR ADC reusing the comparator as residue amplifier</div>
+    <div><span class = "journal">2017 IEEE Custom Integrated Circuits Conference (CICC)</span>, <span class = "year">2017</span></div>
+    <div class = "abstract">This paper presents a 12-bit two-stage SAR-based pipelined ADC that reuses the comparator from the first-stage SAR to perform residue amplification. This enables residue amplification without increasing the hardware complexity compared to a traditional SAR. The proposed amplifier utilizes positive feedback to achieve a large gain at high speed, which can be difficult to achieve with other dynamic amplifier topologies. Since the comparator is reused for amplification, no additional offset calibration is...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/isscc.2019.8662524">
+    <div class = "title">3.2 A 7.6mW 1GS/s 60dB SNDR Single-Channel SAR-Assisted Pipelined ADC with Temperature-Compensated Dynamic Gm-R-Based Amplifier</div>
+    <div><span class = "journal">2019 IEEE International Solid- State Circuits Conference - (ISSCC)</span>, <span class = "year">2019</span></div>
+    <div class = "abstract">Continuous technology scaling has allowed unceasing growth of the sampling rate of a single channel ADC in past decades. Such development not only helps reduce the number of channels in massively time interleaved ADCs, but also contributes to lower their overall jitter and input capacitance, thus enabling a further push on the ADC performance boundary. Being limited by metastability, the conventional SAR architecture is not suitable when both high resolution and speed are essential. While the pipeline SAR...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2018.2815654">
+    <div class = "title">A 13-mW 64-dB SNDR 280-MS/s Pipelined ADC Using Linearized Integrating Amplifiers</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2018</span></div>
+    <div class = "abstract">A 12-bit pipelined analog-to-digital converter (ADC) using a new integration-based open-loop residue amplifier topology is presented. The amplifier distortion is cancelled with the help of an analog linearization technique based on a tunable input-driven active degeneration. Amplifier gain and nonlinearity errors are detected in background using split-ADC calibration technique. The mismatch between the two half-ADCs is minimized by sharing the residue amplifier between the two half-ADCs and adding the...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1142/s0218126620502643">
+    <div class = "title">A 6.4-GS/s 10-b Time-Interleaved SAR ADC with Time-Skew Immune Sampling Network in 28-nm CMOS</div>
+    <div><span class = "journal">Journal of Circuits, Systems and Computers</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This paper presents a 6.4-GS/s 16-way 10-bit time-interleaved (TI) SAR ADC for wideband wireless applications. A two-stage master–slave hierarchical sampling network, which is immune to the time skew of multi-phase clocks, is introduced to avoid the time-skew calibration for design simplicity and hardware efficiency. To perform low distortion and fast sampling at acceptable power consumption, a linearity- and energy efficiency-improved track-and-hold (T&amp;H) buffer with current-feedback compensation...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/tvlsi.2014.2331354">
+    <div class = "title">Power and Bandwidth Scalable 10-b 30-MS/s SAR ADC</div>
+    <div><span class = "journal">IEEE Transactions on Very Large Scale Integration (VLSI) Systems</span>, <span class = "year">2015</span></div>
+    <div class = "abstract">A successive approximation register (SAR) analogto-digital converter (ADC) with a fixed antialiasing frequency that allows tradeoffs between power consumption and signal bandwidth is presented. The ADC, without increasing hardware complexity, can reduce power consumption significantly by skipping MSB conversions when they are unnecessary. By sampling and converting only the difference between two successive input samples, DAC capacitor switching power reduces as oversampling ratio (OSR) increases. For OSR...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/jssc.2019.2944842">
+    <div class = "title">A 12.5-MHz Bandwidth 77-dB SNDR SAR-Assisted Noise Shaping Pipeline ADC</div>
+    <div><span class = "journal">IEEE Journal of Solid-State Circuits</span>, <span class = "year">2020</span></div>
+    <div class = "abstract">This article presents a successive approximation register (SAR)-assisted noise-shaping (NS) pipeline architecture which breaks the speed bottleneck of the existing SAR or SAR-assisted-type NS analog-to-digital converters (ADCs). Rather than only for residue amplification and pipeline operation, the multiplying digital-to-analog converter (MDAC) is also reused as unity buffer and analog adder to realize the NS with error feedback (EF) structure in this design. While incorporating the proposed alternative...</div>
+</a>
+<a class = "article" target = "blank" href = "/10.1109/icsict.2014.7021298">
+    <div class = "title">A 12-bit 100-MSps pipelined-SAR ADC with a time-interleaved second-stage</div>
+    <div><span class = "journal">2014 12th IEEE International Conference on Solid-State and Integrated Circuit Technology (ICSICT)</span>, <span class = "year">2014</span></div>
+    <div class = "abstract">In this paper, a 12-bit 100-MS/s pipelined-SAR ADC is presented. The design properly selects the resolution of the two pipeline stages and adopts time-interleaving technique to improve the speed. A split-capacitor DAC in 2nd-satge SAR ADC and a “half gain” residue amplifier minimize the power dissipation. The ADC simulated in a 65-nm CMOS technology achieves an ENOB of 11.2b near the Nyquist input frequency at the sampling rate of 100MS/s. The power consumption is only 8.6mW with the supply voltage of...</div>
+</a>
+
+            </div>
+        </div>
+
+    </body>
+</html>

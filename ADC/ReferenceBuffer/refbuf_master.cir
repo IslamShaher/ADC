@@ -1,0 +1,41 @@
+// Reference Buffer - Master Buffer Subcircuit
+// Architecture: Simplified unity-gain buffer with finite output resistance
+// and large decoupling capacitor, representing the global reference driver
+// used to feed per-channel buffers in a time-interleaved SAR ADC.
+//
+// Interface:
+//   vref_master  - buffered reference output to channels
+//   vref_in      - reference input (e.g. bandgap / external reference)
+//   vdd, vss     - supplies (currently not explicitly used, reserved for
+//                  future transistor-level implementation)
+//
+// Notes:
+// - Implemented as an ideal VCVS plus series resistor and large capacitor.
+// - This matches the "master + local buffer + heavy decoupling" style
+//   reference distribution commonly used in high-speed TI-SAR ADCs.
+// - Parameters are exposed so testbenches can tune output impedance and
+//   effective bandwidth to match the target paper.
+
+simulator lang=spectre
+
+subckt refbuf_master vref_master vref_in vdd vss
+    // Parameters:
+    //  rout      - small-signal output resistance of master buffer
+    //  c_master  - total decoupling / loading at the master node
+    //  gain      - nominal DC gain (kept at 1.0 for unity buffer)
+    //
+    // Effective -3 dB bandwidth ~ 1 / (2π · rout · c_master)
+    // Reduced rout for better settling and load regulation
+    parameters rout=0.1 c_master=2n gain=1.0
+
+    // Ideal unity-gain buffer core
+    EBUF (vref_buf 0 vref_in 0) vcvs gain=gain
+
+    // Finite output resistance of the master buffer
+    ROUT (vref_master vref_buf) resistor r=rout
+
+    // Large decoupling capacitor at the master reference node
+    CMASTER (vref_master 0) capacitor c=c_master
+
+ends refbuf_master
+

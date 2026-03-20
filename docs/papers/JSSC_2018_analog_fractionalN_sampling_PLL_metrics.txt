@@ -1,0 +1,108 @@
+=== Extracted Metrics ===
+jitter_fs: 100.0
+power_mw: 18.9
+freq_ghz: 7.3
+tech_node: 28nm
+
+=== First 2000 chars of text (for manual review) ===
+RMO1C-5
+A 5.5-7.3 GHz Analog Fractional-N Sampling PLL in 28-nm
+CMOS with 75 fs Jitter and -249.7 dB FoM
+rms
+Wanghua Wu#1, Chih-Wei Yao#2, Kunal Godbole#, Ronghua Ni#, Pei-Yuan Chiang#, Yongping Han#,
+Yongrong Zuo#, Ashutosh Verma#, Ivan Siu-chuang Lu#, Sang Won Son#, Thomas Byunghak Cho*
+#Samsung Semiconductor, Inc., San Jose, CA, USA
+*Samsung Electronics Co., Ltd., Hwaseong-si, KR
+1wanghua.wu@samsung.com, 2chihwei.yao@samsung.com
+Abstract— We present a low jitter, DTC-based analog DTC
+fractional-N PLL with novel, background DTC gain CLKREF CLKDTC V ref lo A o n p a f l i o lt g er
+c p a e l r i f b o r r a m ti a o n n c a e n d a p r p e l f i e c r a e t n io c n e s c . lo T c h k e d u P t L y L cy c a l c e h c ie o v r e r s e ct a i o 7 n 5 f - o f r s h r i m gh s DTC code CLKFB Vsmp + - GM Vctrl VCO
+jitter, integrated from 10 kHz to 10 MHz and a -249.7 dB VGm_os
+figure of merit at fractional mode. The measured fractional- SPD - Sign(+1, -1)
+N spurs are less than -64 dBc across the 5.5-7.3 GHz output V ref V + cmp_os Vcmp_os ≠ VGm_os
+frequency. Implemented in 28-nm CMOS, this PLL
+consumes 18.9 mW and occupies 0.5 mm2. Multi-modulus divider
+PL
+I
+L
+n
+,
+d e
+d
+x
+ig i
+T
+ta
+e
+l
+r
+-
+m
+to
+s
+-
+—
+tim
+fr
+e
+a c
+c
+t
+o
+io
+n
+n
+v
+a
+e
+l
+r
+-
+t
+N
+( D
+P
+T
+L
+C
+L
+)
+,
+,
+s
+D
+am
+TC
+pl i
+g
+n
+a
+g
+i n
+P L
+ca
+L
+li
+,
+b r
+a
+a
+n
+t
+a
+io
+lo
+n
+g
+,
+Φe(n)
+ΣΔ-Modulator FCW
+duty cycle correction, comparator offset compensation. DTC gain
+I. INTRODUCTION Fig.1. A generalized DTC-based sampling analog PLL.
+Digital-to-time converter (DTC) based fractional-N V in Fig.1). As V ≠ V , the comparator
+cmp_os Gm_os cmp_os
+phase-locked loops (PLLs) [1]-[3] have demonstrated low would output mostly “+1” or “-1”. Such an output is
+power consumption, low phase noise (PN) and good figure dominated by the threshold mismatch between G and the
+M
+of merit (FoM) comparing to alternative fractional-N comparator, lacking useful information for DTC
+PLLs. The DTC effectively cancels the quantization noise calibration. 

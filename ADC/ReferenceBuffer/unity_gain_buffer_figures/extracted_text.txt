@@ -1,0 +1,186 @@
+=== Page 1 ===
+A New Low-Voltage CMOS Unity-Gain Buffer
+Mariano Jimenez, Antonio Torralba JaimeRamirez-Angulo
+andRamon G. Carvajal Klipsch School ofElectrical and ComputerEngineering
+Escuela Superior deIngenieros NewMexico StateUniversity
+University ofSeville, camino delos descubrimientos s/n Box 30001/Dept.3-0 Las Cruces, NM88003-0001
+41092 Sevilla, Spain jramirezgnmsu.edu
+{mjimenez, torralba, carvajal}ggte.esi.us.es
+Abstract-Class-AB circuits, which are able to deal with the biasing current lb has to be as large as IMAx, forcing
+currents several orders of magnitude larger than their class-A operation.
+quiescent current, are good candidates for low-power analog
+design. This paper presents a new, simple, low-voltage class-
+AB unity-gain buffer, based on the Flipped Voltage Follower
+cell. Simulation andexperimental results areprovided.
+1. INTRODUCTION lb lb 4
+Class-AB circuits are characterized by a low quiescent
+power consumption and a high driving capability, taking L
+current from the supply sources only when the load requires M l M1 M2
+it. Therefore class-AB circuits are considered to be good -_-
+candidates forlow-power analog design. IN OUT IN OUT
+Traditional CMOS class-AB unity-gain buffers are based
+onthegate-input buffer ofFigure la, and onthe source-input
+buffer ofFigure lb [1]. Althoughthetranslinear loop formed M3 M4 M3 M4
+by transistors M1-M2-M3-M4 defines the quiescent and
+transient operation of both circuits, they have a limited
+outputrange, linearityproblems andrequire a supplyvoltage I
+largerthantwo gate-to-source voltages, whichprecludetheir b )b
+operation under low voltage conditions. Many attempts to
+alleviate such problems have been reported in the literature,
+by introducing feedback or additional output stages. These
+solutions increase the circuit complexity, the quiescent a) b)
+power consumption and, in most cases, reduce the Figure 1. Traditionalclass-ABunity-gainbuffers:a)Gate-inputbuffer. b)
+bandwidth. Source-inputbuffer.
+In this paper a new, very simple, low-voltage class-AB The new unity-gain buffer shown in Figure 2c, obtained
+structure is proposed which is able to provide a reasonably bycombining the circuits in Figure 2a and Figure 2b, is able
+large output signal swing with good linearitywhen biased in to source and sink a maximum current which is higher than
+alowvoltage environment. its quiescent current, providing class-AB operation, as itwill
+be shownnext.
+II. ANEWCLASS-ABUNITYGAINBUFFER capacitive circuit
+Let's assume a load for the ofFigure
+Figure 2a shows a common drain amplifier used as a 2c. Under quiescent conditions, every transistor is in
+unity-gain buffer. This circuit is able to sink a large current, saturation andno currentis deliveredtotheload. The current
+but its sourcing capability is limited by the biasing current through transistor M2 is equal to Ib, and, neglecting second
+source lb. The buffer in Figure 2buses the Flipped-Voltage- order effects, transistor MI copies the current oftransistor
+Follower proposed in [2]. This circuit is able to source a M2 as they share the gate and the source terminals.
+large current but its sinking capability is limited by lb. In Therefore the total current taken from the supply voltage
+both cases, tobe ableto source and sinka large currentImAx, underquiescent conditions is21b.
+Thisworkhasbeenpartially financedbythe SpanishMinistryof
+scienceandTechnologyunderprojectsTIC2003-07307-C02-O1 and
+TIC2005-08091-C03-03.
+0-7803-9390-2/06/$20.00 ©)2006 IEEE 919 ISCAS 2006
+
+=== Page 2 ===
+lb + | M3 r1| M3 X
+OUT OUT OUT
+0--l.0_ M
+I N INMI
+M2
+lb Ylb
+a) b) c)
+Figure2. a)Conventionalvoltagefollower. b)FlippedVoltageFollower(FVF).c)Proposedunity-gainbuffer.
+When the input signal VIN increases with respect to the as (VSGM3 VEFFM3 VEFFM). VDD canbe as lowas 1.2V+Vs
+output voltage VOUT, the source-to-gate voltage oftransistor for a 0.5 ptm standard CMOS technology whose threshold
+M2 (VSGm2) tends to decrease. As transistor M2 is biased by voltages are, approximately, 0.67V and -0.96V, for nMOS
+the current source lb, its drain-to-source voltage (VsDM2) andpMOS transistors, respectively.
+increases, forcing a large current through transistor M3
+Cnenn trniso M. it coie th curn thou Although theproposed circuithas a limited output swing,
+transistor 2, which is equal to b, remaining in the ithas superior output swingwhen comparedtothecircuits in
+saturationregion. The currentthrough transistomri3 inexcess figure 1 biasedwiththe samelow-voltage supply. Thisis due
+o2fo a f b iiss ddeelliivveerreedd ttootthehelolado,aidnc,reiacsirngeathseionutgptuthveoulttagpeutatto the factthatthe circuits in figure 1 needtohaveturnedon
+until quiescent conditions (VOUT=VIN+VSG) are reached. In the same time two stacked m. N- p MOS and P-MOS
+this operation regime, the shunt feedback provided by the transistors. This factImposes aamiNmum voltage supply for
+FVF cell leads to a very low output resistance given by
+1/(gm2gm3ro2), where, as usual, gmi, and ro, are the A related unity-gain buffer was proposed in [3] which
+transconductance and output resistance of transistor Mb, used a variation of the FVF cell with a voltage shifter
+respectively. between the drain oftransistor M2 and the gate oftransistor
+When the input voltage decreases, transistor M2 tends to M3. Despite that it is not a low-voltage solution, (as it
+the ohmic region. As the current through transistor M2 is requires a supply voltage larger than two gate-to-source
+fixed to lb, its source-to-drain voltage (VS M2) decreases voltages), the circuit in [3] was based on a different
+leading thetransistor M3 intothecut-offregion. Onthe other principle, building atranslinearloop involvingtransistorsMW
+hand, transistorM1 whosedrainvoltage is fixedtothe supply andM2, andadditional circuitry.
+voltage VDD, remains inthe saturation region sinking a large In [4] and [5] two more class AB buffers based on the
+current from the output load. In this operation regime, the FVF cell were proposed. The main difference between them
+outputresistance isapproximately givenby 1/gm1. andthe one proposed in this paper is thatthe analog buffers
+Thiscircite~uies aminmum u~pl votagegive by in [4] and [5] lack ofthe low-voltage operation capability as
+VDDMIN=max{VsG ±+VSD ±+Vs VSG ±+VDS ±+V}, where they need two stacked transistors turned on in order to
+Mb is the n-MIOS transistor which implements the current operateproperly.
+source 'b. Vs isthe desired signal swingwhich canbe ashigh
+920
+
+=== Page 3 ===
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..... 1..1f1
+The proposed circuit is inherently robust to mismatch 200mV square input signal, showing a Slew Rate (SR) of7
+because it does nothave a differential input stage andit also V/ts in the worst case. It can be observed a different slope
+has no need to match any pair oftransistors. The voltage at for the rising and falling edges, owing to the different
+the output node depends mainly on transistor M2, and very equivalent circuits corresponding to both cases. From this
+little on MI. Variations of around ten percent in the three figure, the maximum output current is estimated to be one
+transistors were simulated which caused variations ofa few order ofmagnitude higher than the biasing current, which is
+milivolts in the DC shift level, no variation in the output characteristic of class-AB circuits. It agrees with the
+signal swing, andnegligible variations inthecircuitspeed. In expected output current obtainedbysimulationand shown in
+conclusion,this circuit isveryrobustagainstmismatch Figure5.
+A. Stability issues In figure 5 the simulated output for a 1.56 Mhz, 200mV
+loadandanidealinpusquare input signal signal is presented. The represented
+AssuminAgssaumicnagpa
+a
+cicatpaciitvive load and an ideal input voltage curnsaeteoegighoghM wihislote
+source, the stability ofthe proposed buffer is determined by current dre the powersupply (oinuous lne
+the stability ofthe FVF section [2]. Ifthe current source lb is thcrrent through theload capacitor (dotted lie). It can be
+implemented by means of a simple current mirror, the
+seen how during the rise time most ofthe current is used to
+ststbabiiliitty4cconnddiitiioon ofroer tthhe FFVVFF sseCction lleeaadstoto CCXx//CCYy<en<t
+charge the load
+capacitor,
+the rest ofthe
+time
+only the
+bias
+gmpa/(4gms)aw der CX and CY eqpeactivelt ludiven . t current is drained from thepower source. Wehavemeasured
+,capacitac at. n smX canYd,cirespecti, incolditong t the power consumption ofthe circuit for a 5 MHz, 200 mV
+load capachito. pors itiveloads tthis condito. input signal (near the cut off frequency). Under these
+OtaOetrewwasi,ae a v cobpnpsrpternsizin c cgCaaioo.t woorls bbee raneduuMiree p co o n w d e i r tio iS ns u , se t d he to c c i h r a cu r i g t e/ d d i i s s s c i h p a a r t g e e s t 8 h 7 e ou c t t p W ut an c d apa 9 c 2 i 0 t 0 anc o e f . this
+between the gate and the drain oftransistor M3 to increase
+the equivalent capacitance atnodeY.
+III. SIMULATIONANDEXPERIMENTALRESULTS
+The circuit in Figure 2c has been designed using the =_=
+above mentioned 0.5 ptm CMOS technology. The selected __-
+supply voltage VDD is 1.5 V. Transistor W/L ratios (in ptm)
+are: 15/0.6 for nMOS transistors and 45/0.6 for pMOS l __C
+transistors. The biasing current source lb is equal to 20 piA.
+No compensation capacitor was required for the FVF
+d__
+section. Figure3 shows a chip microphotograph.
+_ n~~~~~ ~~~~~~~~~~~X~~O~~~m~~ps~1X~Om
+A
+5 AT ps 1
+............ ..................................
+Figure3. Chipmicrophotograph. b 511 ns 5rn.mV 1 ARUTO
+b)
+The received samples were measured with an equivalent Fiue4Mesrdtaintepoe.)156Hz20mVqae
+capacitor load (including padls andl probes) Of 18 pF. Figure inputsignal. b)5 MHz,200mVpeak-to-peak sinusoidal input signal.
+4a shows the measured transient response for a 1.56 MHz,
+921
+
+=== Page 4 ===
+EHI S21 d0 11A0 .-10020d 230 d0 v2 -7.02E dB
+1.25- I 022 0 rld IH
+00 20
+~~~~~~~~~~~~~~1-210.1 dB
+1.2 7.1021100 MHz
+300.~~~~~~~~~~~~~~~~~~~~~~~0 0
+200.~~~~~~~~~~~~~~1
+1~~~~~~~~~~~~~~~~~~~~~20cB
+2-1222
+-100.~~~~~~~~~~~~~~~~~~~~~202
+measure.dSmlted otuuforrna 1 MH.5z, 200 mVpeuak-o-ieanput00001000
+Fabicated sonwasinged-endued verasion, thespTIe-ID was Th rpsdcutfaurslwniedet t
+dMinateby0 the sekondeaharm sonicdas canpubeobsaervTedn simpicTy Fro smuaton tHez qivln inOPu thermalH
+figurei6al TheuTUDnapefranced.A h irutws Fgr 7 esrdsgalt-osaiof the proposed analogbufr
+sabignal(sudsng tw buffeder)Indfgued 6bsaintheDimrHoemn experimenallyseasureduas ceanubes lo-obser edi fiure 7. ithe
+camnabtbsred asthesecond harmonic isgrneal redureddi smeasuredtSNFroras10mHltinbadwedqtisal57 dB.ttera
+whfen cdainfferentilvye prsonvofthenbferiused.wt ifrnil
+eprmnal esre scnb bevdi iue7 h
+signls usigtboffes).In fgur baTD iproemet masunew clSs-A unity-gainHbufferdtbase otnhd Fipe
+can be observed asstehceeoopeatedanhtlomsuppy volagerwththih linarity
+Experimental resultshavebeen provided that showthe class-
+___ ___ ___ ~~~~~AfBunctionality ofthe proposed circuit with a low supply
+voltage (1.5 V) using a 0.5 ~tm CMOS standardtechnology
+AcKNOWLEDGMENT
+__ ____ __ ____ __ ~~~~~Authorswouldalso liketothank MVr. Carlos Rubia forhis
+__ __ ___ ___ ___ ___ ~~~~help in themeasurements ofthe chipprototypes.
+N ~~28dB PUTO REFERENCES
+a)
+[1] D.M. Monticelli, "A quad CMOS single-supply opamp with rail-to-
+C !EC r-O 4 ~~~~~~~~~o~~u~~t~rpaiult stage," IEEE J. Solid-State Circuits, vol. SC-21, pp. 1026-
+1034,Dec. 1986.
+....[2] R.G.Carvajal, J.Ramirez-Angulo, A.J.Lopez-Martin, A.Torralba,
+T ~~~~~~~~~J.AGalan, A.Carlosena, F.M.Chavero, "The Flipped Voltage
+Follower: a useful cell for low-voltage low-power circuit design,"
+IEEE Transactions on Circuits and Systems I: Regular Papers, vol.
+52,no.7,pp.1276-1291,Jul.2005.
+[3] H.Elwan, M.Ismail, "CMOS low noise class AB buffer," Electronics
+____ _________ ____ ____ ____ ~~~~Letters,vol. 35,21,pp. 1834-1835,October 1999.
+[4] A.Torralba, R.G.Carvajal, J.AGaldn, J.Ramirez-Angulo. "Compact
+low-power, high slew-rate CMOS buffer for large capacitive loads"
+___ __ ___ f~~~~~E~l~e~c~t~r~o~n~iEcEs Letters, vol. 38, no. 22, pp. 1348-1349, 24th Oct.
+2002.

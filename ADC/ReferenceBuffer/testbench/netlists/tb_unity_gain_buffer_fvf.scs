@@ -1,0 +1,50 @@
+// Testbench for Unity-Gain Buffer based on Flipped Voltage Follower
+// From: "A New Low-Voltage CMOS Unity-Gain Buffer" (ISCAS 2006)
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include unity gain buffer subcircuit
+include "unity_gain_buffer_fvf.cir"
+
+// Parameters
+parameters vdd=1.5 vss=0.0 vin_dc=0.75
+parameters w_nmos=15u l_nmos=0.6u w_pmos=45u l_pmos=0.6u ibias=20u
+parameters cload=18p  // From paper: 18pF including pads and probes
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Input: DC + AC for small-signal analysis
+VIN (vin 0) vsource dc=vin_dc type=dc ac=1m
+
+// Unity Gain Buffer
+XBUFFER (vout vin vdd vss) unity_gain_buffer_fvf \
+    w_nmos=w_nmos l_nmos=l_nmos w_pmos=w_pmos l_pmos=l_pmos ibias=ibias
+
+// Load capacitance (from paper: 18pF including pads and probes)
+C_LOAD (vout 0) capacitor c=cload
+
+// Measurement resistor
+R_MEAS (vout 0) resistor r=1Meg
+
+// DC Analysis: Transfer characteristic
+dc dc dev=VIN param=dc start=0.3 stop=1.2 step=0.05
+
+// AC Analysis: Frequency response
+ac ac start=1k stop=100Meg dec=100
+
+// Transient Analysis: Step response and large-signal behavior
+tran tran stop=10u
+
+// Save key nodes
+save vin vout
+save XBUFFER.M1:vds XBUFFER.M1:vgs XBUFFER.M1:vdsat XBUFFER.M1:gm XBUFFER.M1:gds XBUFFER.M1:ids
+save XBUFFER.M2:vds XBUFFER.M2:vgs XBUFFER.M2:vdsat XBUFFER.M2:gm XBUFFER.M2:gds XBUFFER.M2:ids
+save XBUFFER.M3:vds XBUFFER.M3:vgs XBUFFER.M3:vdsat XBUFFER.M3:gm XBUFFER.M3:gds XBUFFER.M3:ids
+save XBUFFER.MB:vds XBUFFER.MB:vgs XBUFFER.MB:vdsat XBUFFER.MB:gm XBUFFER.MB:gds XBUFFER.MB:ids

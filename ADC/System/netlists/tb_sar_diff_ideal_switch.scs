@@ -1,0 +1,38 @@
+// Differential SAR + ideal CDAC with Ron=5, Roff=100K (ideal switches, no transistors)
+
+simulator lang=spectre
+
+ahdl_include "../veriloga/sar_diff_phase.va"
+ahdl_include "../veriloga/cdac_diff_ideal_switch.va"
+
+parameters vdd=1.0 vss=0.0 fs=50e6 fin=11.0/128.0*50e6
+parameters vref_ideal=0.9 vin_diff_amp=0.4 vcm=0.5
+
+VDD (vdd 0) vsource dc=vdd
+VSS (vss 0) vsource dc=vss
+VCLK (clk 0) vsource type=pulse val0=0 val1=vdd period=1/fs rise=10p fall=10p width=0.5/fs
+
+VINP (vinp 0) vsource type=sine dc=vcm ampl=vin_diff_amp/2 freq=fin phase=0
+VINN (vinn 0) vsource type=sine dc=vcm ampl=vin_diff_amp/2 freq=fin phase=180
+
+VREF (vref 0) vsource dc=vref_ideal
+
+XSAR (clk vinp vinn v_top_p v_top_n sample_sw \
+  dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11 \
+  dac_b_bar0 dac_b_bar1 dac_b_bar2 dac_b_bar3 dac_b_bar4 dac_b_bar5 \
+  dac_b_bar6 dac_b_bar7 dac_b_bar8 dac_b_bar9 dac_b_bar10 dac_b_bar11 \
+  code_out) sar_diff_phase Vdd=vdd T_sample=1/fs R_switch_on=10e3 use_sampling_switches=0
+
+XCDAC (v_top_p v_top_n vref vinp vinn sample_sw \
+  dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 \
+  dac_b8 dac_b9 dac_b10 dac_b11) cdac_diff_ideal_switch Ron=5 Roff=100e3 Rmin=1e3
+
+R_P (v_top_p 0) resistor r=1Meg
+R_N (v_top_n 0) resistor r=1Meg
+C_P (v_top_p 0) capacitor c=1p
+C_N (v_top_n 0) capacitor c=1p
+
+tran tran stop=128/fs start=0 step=1p maxstep=10p
+
+save vinp vinn vref v_top_p v_top_n sample_sw code_out clk
+save dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11

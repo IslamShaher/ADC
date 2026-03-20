@@ -1,0 +1,61 @@
+// Saturating cross-coupled transconductor for LC VCO.
+// Replaces pch/nch pairs with gm-limited VCCS:
+//   - Saturating amplitude: tanh limiting (Imax)
+//   - Zero minimum: output current clipped at 0 (Class-A-like for startup; oscillation uses both phases)
+// Cross-coupling: PMOS I(vdd->voutp) controlled by voutn, NMOS I(voutp->vss) controlled by voutn.
+
+`include "disciplines.vams"
+`include "constants.vams"
+
+module vco_crosscoupled_gm_va(voutp, voutn, vdd, vss);
+
+    inout voutp, voutn, vdd, vss;
+    electrical voutp, voutn, vdd, vss;
+
+    parameter real gm = 15m from (0:inf);   // transconductance (S), e.g. 10-20mS for LC tank
+    parameter real Imax = 2m from (0:inf);  // saturation current per branch (A)
+    parameter integer zero_min = 1 from [0:1];  // 1: clip current to [0,Imax]; required for zero-min current behavior
+    parameter real vsoft = 30m from (0:inf);    // soft rail window for amplitude saturation
+    parameter integer en_p = 1 from [0:1];      // enable PMOS-like sourcing branches
+    parameter integer en_n = 1 from [0:1];      // enable NMOS-like sinking branches
+
+    real I_p1, I_p2, I_n1, I_n2;
+    real v_in_p1, v_in_p2, v_in_n1, v_in_n2;
+    real I_raw;
+    real w_p1, w_p2, w_n1, w_n2;
+
+    analog begin
+        // PMOS-like: I(vdd->voutp) increases when voutn is low. v_in = vdd - voutn.
+        v_in_p1 = V(vdd) - V(voutn);
+        v_in_p2 = V(vdd) - V(voutp);
+
+        // NMOS-like: I(voutp->vss) increases when voutn is high. v_in = voutn.
+        v_in_n1 = V(voutn);
+        v_in_n2 = V(voutp);
+
+        // Saturating: I = Imax * tanh(gm * v_in / Imax)
+        // Rail-aware envelope: smoothly reduce source/sink strength near rails.
+        w_p1 = 0.5 * (1.0 + tanh((V(vdd) - V(voutp)) / vsoft));
+        w_p2 = 0.5 * (1.0 + tanh((V(vdd) - V(voutn)) / vsoft));
+        w_n1 = 0.5 * (1.0 + tanh((V(voutp) - V(vss)) / vsoft));
+        w_n2 = 0.5 * (1.0 + tanh((V(voutn) - V(vss)) / vsoft));
+
+        I_raw = Imax * tanh(gm * v_in_p1 / (Imax + 1p)) * w_p1;
+        I_p1 = (zero_min) ? ((I_raw > 0) ? ((I_raw < Imax) ? I_raw : Imax) : 0) : I_raw;
+
+        I_raw = Imax * tanh(gm * v_in_p2 / (Imax + 1p)) * w_p2;
+        I_p2 = (zero_min) ? ((I_raw > 0) ? ((I_raw < Imax) ? I_raw : Imax) : 0) : I_raw;
+
+        I_raw = Imax * tanh(gm * v_in_n1 / (Imax + 1p)) * w_n1;
+        I_n1 = (zero_min) ? ((I_raw > 0) ? ((I_raw < Imax) ? I_raw : Imax) : 0) : I_raw;
+
+        I_raw = Imax * tanh(gm * v_in_n2 / (Imax + 1p)) * w_n2;
+        I_n2 = (zero_min) ? ((I_raw > 0) ? ((I_raw < Imax) ? I_raw : Imax) : 0) : I_raw;
+
+        // Branch currents: I(a,b) = current from a to b
+        I(vdd, voutp) <+ (en_p ? I_p1 : 0);
+        I(vdd, voutn) <+ (en_p ? I_p2 : 0);
+        I(voutp, vss) <+ (en_n ? I_n1 : 0);
+        I(voutn, vss) <+ (en_n ? I_n2 : 0);
+    end
+endmodule

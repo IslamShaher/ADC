@@ -1,0 +1,76 @@
+// 12-bit single-ended CDAC with PMOS/NMOS switches per bit
+// Top plate = v_top; each bit cap bottom (ni) switched between:
+//   Vref when ctrl_bar=LOW (PMOS on), ctrl=LOW (NMOS off)
+//   Vss  when ctrl_bar=HIGH (PMOS off), ctrl=HIGH (NMOS on)
+// Pin order: v_top vref vdd vss ctrl0 ctrl_bar0 ctrl1 ctrl_bar1 ... ctrl11 ctrl_bar11
+// Binary weights: bit0=Cu, bit1=2Cu, ... bit11=2048Cu
+
+simulator lang=spectre
+
+subckt cdac_12bit_se v_top vref vdd vss \
+    ctrl0 ctrl_bar0 ctrl1 ctrl_bar1 ctrl2 ctrl_bar2 ctrl3 ctrl_bar3 \
+    ctrl4 ctrl_bar4 ctrl5 ctrl_bar5 ctrl6 ctrl_bar6 ctrl7 ctrl_bar7 \
+    ctrl8 ctrl_bar8 ctrl9 ctrl_bar9 ctrl10 ctrl_bar10 ctrl11 ctrl_bar11
+    parameters cu=1f w_switch_n=1u l_switch_n=0.6u w_switch_p=2u l_switch_p=0.6u
+
+    // Bit 0: 1*Cu
+    C0 (n0 v_top) capacitor c=cu
+    MP0 (n0 ctrl_bar0 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN0 (n0 ctrl0 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 1: 2*Cu
+    C1 (n1 v_top) capacitor c=2*cu
+    MP1 (n1 ctrl_bar1 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN1 (n1 ctrl1 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 2: 4*Cu
+    C2 (n2 v_top) capacitor c=4*cu
+    MP2 (n2 ctrl_bar2 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN2 (n2 ctrl2 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 3: 8*Cu
+    C3 (n3 v_top) capacitor c=8*cu
+    MP3 (n3 ctrl_bar3 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN3 (n3 ctrl3 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 4: 16*Cu
+    C4 (n4 v_top) capacitor c=16*cu
+    MP4 (n4 ctrl_bar4 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN4 (n4 ctrl4 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 5: 32*Cu
+    C5 (n5 v_top) capacitor c=32*cu
+    MP5 (n5 ctrl_bar5 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN5 (n5 ctrl5 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 6: 64*Cu
+    C6 (n6 v_top) capacitor c=64*cu
+    MP6 (n6 ctrl_bar6 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN6 (n6 ctrl6 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 7: 128*Cu
+    C7 (n7 v_top) capacitor c=128*cu
+    MP7 (n7 ctrl_bar7 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN7 (n7 ctrl7 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 8: 256*Cu
+    C8 (n8 v_top) capacitor c=256*cu
+    MP8 (n8 ctrl_bar8 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN8 (n8 ctrl8 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 9: 512*Cu
+    C9 (n9 v_top) capacitor c=512*cu
+    MP9 (n9 ctrl_bar9 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN9 (n9 ctrl9 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 10: 1024*Cu
+    C10 (n10 v_top) capacitor c=1024*cu
+    MP10 (n10 ctrl_bar10 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN10 (n10 ctrl10 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+    // Bit 11: 2048*Cu
+    C11 (n11 v_top) capacitor c=2048*cu
+    MP11 (n11 ctrl_bar11 vref vdd) pch l=l_switch_p w=w_switch_p m=1
+    MN11 (n11 ctrl11 vss vss) nch l=l_switch_n w=w_switch_n m=1
+
+ends cdac_12bit_se

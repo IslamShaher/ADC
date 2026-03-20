@@ -1,0 +1,90 @@
+// 12-bit differential CDAC using analogLib vcres (vccs type=vcr)
+// Same pinout as cdac_12bit_diff. P side: ctrl=1 -> GND, ctrl=0 -> Vref. N side: ctrl_bar.
+//
+// VCR (your spec): R between out+ and out-; V(ctrl+,ctrl-)=0 -> R=min, V=1 -> R=max.
+
+simulator lang=spectre
+
+subckt cdac_12bit_diff_vcres v_top_p v_top_n vref vdd vss \
+    ctrl0 ctrl_bar0 ctrl1 ctrl_bar1 ctrl2 ctrl_bar2 ctrl3 ctrl_bar3 \
+    ctrl4 ctrl_bar4 ctrl5 ctrl_bar5 ctrl6 ctrl_bar6 ctrl7 ctrl_bar7 \
+    ctrl8 ctrl_bar8 ctrl9 ctrl_bar9 ctrl10 ctrl_bar10 ctrl11 ctrl_bar11
+    parameters cu=2f ron=5 roff=100e3
+
+    // P side: ctrl=0 -> R=ron to Vref; ctrl=1 -> R=ron to GND.
+    C0p (n0p v_top_p) capacitor c=cu
+    G0p_ref (n0p vref ctrl0 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G0p_gnd (n0p vss vdd ctrl0) vccs type=vcr gm=100k min=ron max=roff m=1
+    C1p (n1p v_top_p) capacitor c=2*cu
+    G1p_ref (n1p vref ctrl1 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G1p_gnd (n1p vss vdd ctrl1) vccs type=vcr gm=100k min=ron max=roff m=1
+    C2p (n2p v_top_p) capacitor c=4*cu
+    G2p_ref (n2p vref ctrl2 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G2p_gnd (n2p vss vdd ctrl2) vccs type=vcr gm=100k min=ron max=roff m=1
+    C3p (n3p v_top_p) capacitor c=8*cu
+    G3p_ref (n3p vref ctrl3 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G3p_gnd (n3p vss vdd ctrl3) vccs type=vcr gm=100k min=ron max=roff m=1
+    C4p (n4p v_top_p) capacitor c=16*cu
+    G4p_ref (n4p vref ctrl4 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G4p_gnd (n4p vss vdd ctrl4) vccs type=vcr gm=100k min=ron max=roff m=1
+    C5p (n5p v_top_p) capacitor c=32*cu
+    G5p_ref (n5p vref ctrl5 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G5p_gnd (n5p vss vdd ctrl5) vccs type=vcr gm=100k min=ron max=roff m=1
+    C6p (n6p v_top_p) capacitor c=64*cu
+    G6p_ref (n6p vref ctrl6 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G6p_gnd (n6p vss vdd ctrl6) vccs type=vcr gm=100k min=ron max=roff m=1
+    C7p (n7p v_top_p) capacitor c=128*cu
+    G7p_ref (n7p vref ctrl7 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G7p_gnd (n7p vss vdd ctrl7) vccs type=vcr gm=100k min=ron max=roff m=1
+    C8p (n8p v_top_p) capacitor c=256*cu
+    G8p_ref (n8p vref ctrl8 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G8p_gnd (n8p vss vdd ctrl8) vccs type=vcr gm=100k min=ron max=roff m=1
+    C9p (n9p v_top_p) capacitor c=512*cu
+    G9p_ref (n9p vref ctrl9 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G9p_gnd (n9p vss vdd ctrl9) vccs type=vcr gm=100k min=ron max=roff m=1
+    C10p (n10p v_top_p) capacitor c=1024*cu
+    G10p_ref (n10p vref ctrl10 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G10p_gnd (n10p vss vdd ctrl10) vccs type=vcr gm=100k min=ron max=roff m=1
+    C11p (n11p v_top_p) capacitor c=2048*cu
+    G11p_ref (n11p vref ctrl11 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G11p_gnd (n11p vss vdd ctrl11) vccs type=vcr gm=100k min=ron max=roff m=1
+
+    // N side: ctrl_bar=0 -> Vref, ctrl_bar=1 -> GND.
+    C0n (n0n v_top_n) capacitor c=cu
+    G0n_ref (n0n vref ctrl_bar0 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G0n_gnd (n0n vss vdd ctrl_bar0) vccs type=vcr gm=100k min=ron max=roff m=1
+    C1n (n1n v_top_n) capacitor c=2*cu
+    G1n_ref (n1n vref ctrl_bar1 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G1n_gnd (n1n vss vdd ctrl_bar1) vccs type=vcr gm=100k min=ron max=roff m=1
+    C2n (n2n v_top_n) capacitor c=4*cu
+    G2n_ref (n2n vref ctrl_bar2 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G2n_gnd (n2n vss vdd ctrl_bar2) vccs type=vcr gm=100k min=ron max=roff m=1
+    C3n (n3n v_top_n) capacitor c=8*cu
+    G3n_ref (n3n vref ctrl_bar3 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G3n_gnd (n3n vss vdd ctrl_bar3) vccs type=vcr gm=100k min=ron max=roff m=1
+    C4n (n4n v_top_n) capacitor c=16*cu
+    G4n_ref (n4n vref ctrl_bar4 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G4n_gnd (n4n vss vdd ctrl_bar4) vccs type=vcr gm=100k min=ron max=roff m=1
+    C5n (n5n v_top_n) capacitor c=32*cu
+    G5n_ref (n5n vref ctrl_bar5 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G5n_gnd (n5n vss vdd ctrl_bar5) vccs type=vcr gm=100k min=ron max=roff m=1
+    C6n (n6n v_top_n) capacitor c=64*cu
+    G6n_ref (n6n vref ctrl_bar6 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G6n_gnd (n6n vss vdd ctrl_bar6) vccs type=vcr gm=100k min=ron max=roff m=1
+    C7n (n7n v_top_n) capacitor c=128*cu
+    G7n_ref (n7n vref ctrl_bar7 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G7n_gnd (n7n vss vdd ctrl_bar7) vccs type=vcr gm=100k min=ron max=roff m=1
+    C8n (n8n v_top_n) capacitor c=256*cu
+    G8n_ref (n8n vref ctrl_bar8 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G8n_gnd (n8n vss vdd ctrl_bar8) vccs type=vcr gm=100k min=ron max=roff m=1
+    C9n (n9n v_top_n) capacitor c=512*cu
+    G9n_ref (n9n vref ctrl_bar9 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G9n_gnd (n9n vss vdd ctrl_bar9) vccs type=vcr gm=100k min=ron max=roff m=1
+    C10n (n10n v_top_n) capacitor c=1024*cu
+    G10n_ref (n10n vref ctrl_bar10 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G10n_gnd (n10n vss vdd ctrl_bar10) vccs type=vcr gm=100k min=ron max=roff m=1
+    C11n (n11n v_top_n) capacitor c=2048*cu
+    G11n_ref (n11n vref ctrl_bar11 0) vccs type=vcr gm=100k min=ron max=roff m=1
+    G11n_gnd (n11n vss vdd ctrl_bar11) vccs type=vcr gm=100k min=ron max=roff m=1
+
+ends cdac_12bit_diff_vcres

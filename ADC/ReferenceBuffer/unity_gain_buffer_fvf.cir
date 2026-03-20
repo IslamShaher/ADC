@@ -1,0 +1,46 @@
+// Unity-Gain Buffer based on Flipped Voltage Follower (FVF)
+// From: "A New Low-Voltage CMOS Unity-Gain Buffer"
+// Authors: Mariano Jimenez, Antonio Torralba, Jaime Ramirez-Angulo, Ramon G. Carvajal
+// ISCAS 2006
+//
+// Circuit Description:
+// - Combines common drain amplifier (M1) with Flipped Voltage Follower (M2, M3)
+// - Class-AB operation: can source/sink currents much larger than quiescent current
+// - Low voltage operation: VDD_min = max{VSG + VSD + VS, VSG + VDS + V}
+//
+// Device Sizes (from paper, 0.5μm technology):
+// - nMOS: W/L = 15/0.6 μm
+// - pMOS: W/L = 45/0.6 μm
+// - Bias current: Ib = 20 μA
+// - Supply: VDD = 1.5V (can work down to 1.2V)
+
+simulator lang=spectre
+
+subckt unity_gain_buffer_fvf vout vin vdd vss
+    parameters w_nmos=15u l_nmos=0.6u w_pmos=45u l_pmos=0.6u ibias=20u
+    
+    // M1: NMOS common drain (voltage follower) - sinks current from load
+    // Drain at VDD, Gate at VIN, Source at VOUT
+    M1 (vdd vin vout vss) nch l=l_nmos w=w_nmos m=1
+    
+    // M2: PMOS in FVF cell - provides sourcing capability
+    // Source at VDD, Gate at VOUT, Drain at node Y
+    // M2 is biased by current source Ib
+    M2 (vdd vout vy vdd) pch l=l_pmos w=w_pmos m=1
+    
+    // M3: PMOS in FVF cell - mirrors current from M2
+    // Source at VDD, Gate at VOUT (same as M2), Drain at VOUT
+    // M3 sources current to load when VIN increases
+    M3 (vdd vout vout vdd) pch l=l_pmos w=w_pmos m=1
+    
+    // Mb: NMOS current source - sets bias current Ib
+    // Provides bias for M2 in FVF cell
+    // Drain at node Y, Gate at vbias_n, Source at VSS
+    MB (vy vbias_n vss vss) nch l=l_nmos w=w_nmos m=1
+    
+    // Bias generation: Diode-connected NMOS for current mirror
+    // Creates vbias_n for current source Mb
+    MB_REF (vbias_n vbias_n vss vss) nch l=l_nmos w=w_nmos m=1
+    IBIAS_REF (vdd vbias_n) isource dc=ibias type=dc
+    
+ends unity_gain_buffer_fvf

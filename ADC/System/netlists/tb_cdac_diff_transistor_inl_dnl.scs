@@ -1,0 +1,66 @@
+// Differential transistor CDAC code-step testbench for INL/DNL and full-scale range
+
+simulator lang=spectre
+
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+include "../cdac_12bit_diff.cir"
+
+parameters vdd=1.0 vss=0.0 vref_ideal=0.9 vcm=0.5 cu=2f
+parameters w_switch_n=200u w_switch_p=400u l_switch=65n
+parameters t_step=30n t_apply=30.05n t_stop=70n t_meas=65n
+parameters b0=0 b1=0 b2=0 b3=0 b4=0 b5=0 b6=0 b7=0 b8=0 b9=0 b10=0 b11=0
+parameters bb0=1 bb1=1 bb2=1 bb3=1 bb4=1 bb5=1 bb6=1 bb7=1 bb8=1 bb9=1 bb10=1 bb11=1
+
+VDD (vdd 0) vsource dc=vdd
+VSS (vss 0) vsource dc=vss
+VREF (vref 0) vsource dc=vref_ideal
+VCM (vcm 0) vsource dc=vcm
+
+// Reset/sample top plates to vcm before applying DAC code
+VSMP (sample_sw 0) vsource type=pwl wave=[0 1 t_step 1 t_apply 0]
+GSP (v_top_p vcm vdd sample_sw) vccs type=vcr gm=100k min=2 max=1e9
+GSN (v_top_n vcm vdd sample_sw) vccs type=vcr gm=100k min=2 max=1e9
+
+// DAC controls: 0 during reset/sample, then apply target code
+VB0 (dac_b0 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b0]
+VB1 (dac_b1 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b1]
+VB2 (dac_b2 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b2]
+VB3 (dac_b3 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b3]
+VB4 (dac_b4 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b4]
+VB5 (dac_b5 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b5]
+VB6 (dac_b6 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b6]
+VB7 (dac_b7 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b7]
+VB8 (dac_b8 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b8]
+VB9 (dac_b9 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b9]
+VB10 (dac_b10 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b10]
+VB11 (dac_b11 0) vsource type=pwl wave=[0 0 t_step 0 t_apply b11]
+
+VBB0 (dac_b_bar0 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb0]
+VBB1 (dac_b_bar1 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb1]
+VBB2 (dac_b_bar2 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb2]
+VBB3 (dac_b_bar3 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb3]
+VBB4 (dac_b_bar4 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb4]
+VBB5 (dac_b_bar5 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb5]
+VBB6 (dac_b_bar6 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb6]
+VBB7 (dac_b_bar7 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb7]
+VBB8 (dac_b_bar8 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb8]
+VBB9 (dac_b_bar9 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb9]
+VBB10 (dac_b_bar10 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb10]
+VBB11 (dac_b_bar11 0) vsource type=pwl wave=[0 0 t_step 0 t_apply bb11]
+
+XCDAC (v_top_p v_top_n vref vdd vss \
+  dac_b0 dac_b_bar0 dac_b1 dac_b_bar1 dac_b2 dac_b_bar2 dac_b3 dac_b_bar3 \
+  dac_b4 dac_b_bar4 dac_b5 dac_b_bar5 dac_b6 dac_b_bar6 dac_b7 dac_b_bar7 \
+  dac_b8 dac_b_bar8 dac_b9 dac_b_bar9 dac_b10 dac_b_bar10 dac_b11 dac_b_bar11) \
+  cdac_12bit_diff cu=cu w_switch_n=w_switch_n w_switch_p=w_switch_p l_switch=l_switch
+
+R_P (v_top_p 0) resistor r=200Meg
+R_N (v_top_n 0) resistor r=200Meg
+
+tran tran stop=t_stop start=0 step=1p maxstep=10p
+
+save time v_top_p v_top_n sample_sw
+save dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11

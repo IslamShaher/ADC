@@ -1,0 +1,48 @@
+VCO Papers - Schematic Analysis
+======================================================================
+
+Paper: A 5.5-7.3 GHz Analog Fractional-N Sampling PLL in 28-nm.pdf
+  Topology: CMOS cross-coupled
+  Tail Current: None
+  Frequency: 7.3 GHz
+  Power: 18.9 mW
+  Device Sizes: {}
+  Phase Noise: {}
+  Key Features: LC tank, Varactor tuning
+
+Paper: A TX VCO for WCDMA EDGE in 90 nm RF CMOS.pdf
+  Topology: Class-C
+  Tail Current: Yes
+  Frequency: 4.08 GHz
+  Power: 2 mW
+  Device Sizes: {}
+  Phase Noise: {}
+  Key Features: LC tank, Varactor tuning
+
+Paper: A_5-GHz_fully_integrated_full_PMOS_low-phase-noise.pdf
+  Topology: PMOS cross-coupled
+  Tail Current: Yes
+  Frequency: 5.68 GHz
+  Power: 13.5 mW
+  Device Sizes: {}
+  Phase Noise: {}
+  Key Features: LC tank, Varactor tuning
+
+Paper: DESIGN AND OPTIMIZATION OF A LOW NOISE 2.4GHZ CMOS VCO WITH INTEGRATED LC TANK AND MOSCAP TUNING.pdf
+  Topology: None
+  Tail Current: None
+  Frequency: 2.4 GHz
+  Power: None mW
+  Device Sizes: {}
+  Phase Noise: {'600': '7'}
+  Key Features: LC tank, Varactor tuning
+
+Paper: Highly Efficient Class-C CMOS VCOs, Including a.pdf
+  Topology: Class-C
+  Tail Current: Yes
+  Frequency: 3.4 GHz
+  Power: 36 mW
+  Device Sizes: {}
+  Phase Noise: {'20': '191'}
+  Key Features: Current mirror bias, LC tank, Varactor tuning
+

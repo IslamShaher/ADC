@@ -1,0 +1,90 @@
+// 12-bit differential CDAC with thin-oxide nch/pch switches, L=65n
+// P side: v_top_p, ctrl=dac_b (bit=1 -> GND)
+// N side: v_top_n, ctrl=dac_b_bar (bit=1 -> GND on N, i.e. complement)
+// Binary: bit0=Cu, bit1=2Cu, ... bit11=2048Cu per side
+
+simulator lang=spectre
+
+subckt cdac_12bit_diff v_top_p v_top_n vref vdd vss \
+    ctrl0 ctrl_bar0 ctrl1 ctrl_bar1 ctrl2 ctrl_bar2 ctrl3 ctrl_bar3 \
+    ctrl4 ctrl_bar4 ctrl5 ctrl_bar5 ctrl6 ctrl_bar6 ctrl7 ctrl_bar7 \
+    ctrl8 ctrl_bar8 ctrl9 ctrl_bar9 ctrl10 ctrl_bar10 ctrl11 ctrl_bar11
+    parameters cu=1f w_switch_n=1u w_switch_p=2u l_switch=65n
+
+    // P side: ctrl=1->GND (nch on), ctrl=0->Vref (pch on). Both gates use ctrl.
+    C0p (n0p v_top_p) capacitor c=cu
+    MP0p (n0p ctrl0 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN0p (n0p ctrl0 vss vss) nch l=l_switch w=w_switch_n m=1
+    C1p (n1p v_top_p) capacitor c=2*cu
+    MP1p (n1p ctrl1 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN1p (n1p ctrl1 vss vss) nch l=l_switch w=w_switch_n m=1
+    C2p (n2p v_top_p) capacitor c=4*cu
+    MP2p (n2p ctrl2 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN2p (n2p ctrl2 vss vss) nch l=l_switch w=w_switch_n m=1
+    C3p (n3p v_top_p) capacitor c=8*cu
+    MP3p (n3p ctrl3 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN3p (n3p ctrl3 vss vss) nch l=l_switch w=w_switch_n m=1
+    C4p (n4p v_top_p) capacitor c=16*cu
+    MP4p (n4p ctrl4 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN4p (n4p ctrl4 vss vss) nch l=l_switch w=w_switch_n m=1
+    C5p (n5p v_top_p) capacitor c=32*cu
+    MP5p (n5p ctrl5 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN5p (n5p ctrl5 vss vss) nch l=l_switch w=w_switch_n m=1
+    C6p (n6p v_top_p) capacitor c=64*cu
+    MP6p (n6p ctrl6 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN6p (n6p ctrl6 vss vss) nch l=l_switch w=w_switch_n m=1
+    C7p (n7p v_top_p) capacitor c=128*cu
+    MP7p (n7p ctrl7 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN7p (n7p ctrl7 vss vss) nch l=l_switch w=w_switch_n m=1
+    C8p (n8p v_top_p) capacitor c=256*cu
+    MP8p (n8p ctrl8 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN8p (n8p ctrl8 vss vss) nch l=l_switch w=w_switch_n m=1
+    C9p (n9p v_top_p) capacitor c=512*cu
+    MP9p (n9p ctrl9 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN9p (n9p ctrl9 vss vss) nch l=l_switch w=w_switch_n m=1
+    C10p (n10p v_top_p) capacitor c=1024*cu
+    MP10p (n10p ctrl10 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN10p (n10p ctrl10 vss vss) nch l=l_switch w=w_switch_n m=1
+    C11p (n11p v_top_p) capacitor c=2048*cu
+    MP11p (n11p ctrl11 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN11p (n11p ctrl11 vss vss) nch l=l_switch w=w_switch_n m=1
+
+    // N side: complement. ctrl_bar=0->Vref (pch on), ctrl_bar=1->GND (nch on)
+    C0n (n0n v_top_n) capacitor c=cu
+    MP0n (n0n ctrl_bar0 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN0n (n0n ctrl_bar0 vss vss) nch l=l_switch w=w_switch_n m=1
+    C1n (n1n v_top_n) capacitor c=2*cu
+    MP1n (n1n ctrl_bar1 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN1n (n1n ctrl_bar1 vss vss) nch l=l_switch w=w_switch_n m=1
+    C2n (n2n v_top_n) capacitor c=4*cu
+    MP2n (n2n ctrl_bar2 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN2n (n2n ctrl_bar2 vss vss) nch l=l_switch w=w_switch_n m=1
+    C3n (n3n v_top_n) capacitor c=8*cu
+    MP3n (n3n ctrl_bar3 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN3n (n3n ctrl_bar3 vss vss) nch l=l_switch w=w_switch_n m=1
+    C4n (n4n v_top_n) capacitor c=16*cu
+    MP4n (n4n ctrl_bar4 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN4n (n4n ctrl_bar4 vss vss) nch l=l_switch w=w_switch_n m=1
+    C5n (n5n v_top_n) capacitor c=32*cu
+    MP5n (n5n ctrl_bar5 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN5n (n5n ctrl_bar5 vss vss) nch l=l_switch w=w_switch_n m=1
+    C6n (n6n v_top_n) capacitor c=64*cu
+    MP6n (n6n ctrl_bar6 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN6n (n6n ctrl_bar6 vss vss) nch l=l_switch w=w_switch_n m=1
+    C7n (n7n v_top_n) capacitor c=128*cu
+    MP7n (n7n ctrl_bar7 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN7n (n7n ctrl_bar7 vss vss) nch l=l_switch w=w_switch_n m=1
+    C8n (n8n v_top_n) capacitor c=256*cu
+    MP8n (n8n ctrl_bar8 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN8n (n8n ctrl_bar8 vss vss) nch l=l_switch w=w_switch_n m=1
+    C9n (n9n v_top_n) capacitor c=512*cu
+    MP9n (n9n ctrl_bar9 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN9n (n9n ctrl_bar9 vss vss) nch l=l_switch w=w_switch_n m=1
+    C10n (n10n v_top_n) capacitor c=1024*cu
+    MP10n (n10n ctrl_bar10 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN10n (n10n ctrl_bar10 vss vss) nch l=l_switch w=w_switch_n m=1
+    C11n (n11n v_top_n) capacitor c=2048*cu
+    MP11n (n11n ctrl_bar11 vref vdd) pch l=l_switch w=w_switch_p m=1
+    MN11n (n11n ctrl_bar11 vss vss) nch l=l_switch w=w_switch_n m=1
+
+ends cdac_12bit_diff

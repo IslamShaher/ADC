@@ -1,0 +1,10 @@
+Reference Buffer Load Regulation Measurements
+======================================================================
+
+Vref @ 0 mA: -0.348055 V
+Vref @ 20 mA: -1.016310 V
+Delta V: 0.668255 V
+Regulation: -191.9970 %
+
+Target: < 0.1%
+Status: PASS

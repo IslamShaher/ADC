@@ -1,0 +1,137 @@
+// Differential SAR: phase gen, ideal sampling switches, comparator vdiff>0, DAC controls
+// 14 parts per sample: part 1 = sample, parts 2-14 = conversion (12 bits b11..b0)
+
+`include "disciplines.vams"
+`include "constants.vams"
+
+module sar_diff_phase(clk, vinp, vinn, v_top_p, v_top_n,
+    sample_sw,
+    dac_b0, dac_b1, dac_b2, dac_b3, dac_b4, dac_b5,
+    dac_b6, dac_b7, dac_b8, dac_b9, dac_b10, dac_b11,
+    dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5,
+    dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11,
+    code_out);
+
+    input clk, vinp, vinn, v_top_p, v_top_n;
+    output sample_sw;
+    output dac_b0, dac_b1, dac_b2, dac_b3, dac_b4, dac_b5;
+    output dac_b6, dac_b7, dac_b8, dac_b9, dac_b10, dac_b11;
+    output dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5;
+    output dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11;
+    output code_out;
+
+    electrical clk, vinp, vinn, v_top_p, v_top_n;
+    electrical sample_sw, code_out;
+    electrical dac_b0, dac_b1, dac_b2, dac_b3, dac_b4, dac_b5;
+    electrical dac_b6, dac_b7, dac_b8, dac_b9, dac_b10, dac_b11;
+    electrical dac_b_bar0, dac_b_bar1, dac_b_bar2, dac_b_bar3, dac_b_bar4, dac_b_bar5;
+    electrical dac_b_bar6, dac_b_bar7, dac_b_bar8, dac_b_bar9, dac_b_bar10, dac_b_bar11;
+
+    parameter real Vdd = 1.0;
+    parameter real T_sample = 20e-9;
+    parameter real R_switch_on = 1e-6;
+    parameter integer use_sampling_switches = 1;  // 1=transistor CDAC needs SAR sampling; 0=ideal CDAC does its own
+    parameter real T_slew = 0.5e-12;  // slew time for dac_b/code_out (min for convergence; smaller = better CDAC read)
+    parameter real Vcomp_eps = 1e-3;   // comparator deadband to avoid near-zero metastable flips
+
+    integer part, half, last_part, last_half;
+    integer b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11;
+    integer step, j, step_c, j_c;
+    real phase_time, code_real;
+    real t_cycle_start;
+    real d0, d1, d2, d3, d4, d5, d6, d7, d8, d9, d10, d11;
+
+    analog begin
+        @(initial_step) begin
+            last_part = 0; last_half = 0;
+            b0 = 0; b1 = 0; b2 = 0; b3 = 0; b4 = 0; b5 = 0;
+            b6 = 0; b7 = 0; b8 = 0; b9 = 0; b10 = 0; b11 = 0;
+            d0 = 0; d1 = 0; d2 = 0; d3 = 0; d4 = 0; d5 = 0;
+            d6 = 0; d7 = 0; d8 = 0; d9 = 0; d10 = 0; d11 = 0;
+            code_real = 0.0;
+            t_cycle_start = 0.0;
+        end
+
+        @(cross(V(clk) - 0.5*Vdd, +1)) begin
+            t_cycle_start = $abstime;
+            b0 = 0; b1 = 0; b2 = 0; b3 = 0; b4 = 0; b5 = 0;
+            b6 = 0; b7 = 0; b8 = 0; b9 = 0; b10 = 0; b11 = 0;
+        end
+
+        phase_time = $abstime - t_cycle_start;
+        part = 1 + floor(phase_time / (T_sample/14.0));
+        if (part > 14) part = 14;
+        half = (phase_time - (part - 1) * (T_sample/14.0)) < (T_sample/14.0/2.0) ? 1 : 2;
+
+        if (part == 1) begin
+            d11 = 0; d10 = 0; d9 = 0; d8 = 0; d7 = 0; d6 = 0;
+            d5 = 0; d4 = 0; d3 = 0; d2 = 0; d1 = 0; d0 = 0;
+        end
+
+        // Comparator: vdiff = v_top_p - v_top_n. Keep bit 1 when vdiff > 0 (P>N means positive diff input)
+        if (part >= 3 && part <= 14 && last_part == part - 1) begin
+            step_c = part - 3;
+            if (step_c < 0) step_c = 0;
+            if (step_c > 11) step_c = 11;
+            j_c = 11 - step_c;
+            if (V(v_top_p) - V(v_top_n) > Vcomp_eps) begin
+                if (j_c == 11) b11 = 1; else if (j_c == 10) b10 = 1;
+                else if (j_c == 9)  b9  = 1; else if (j_c == 8)  b8  = 1;
+                else if (j_c == 7)  b7  = 1; else if (j_c == 6)  b6  = 1;
+                else if (j_c == 5)  b5  = 1; else if (j_c == 4)  b4  = 1;
+                else if (j_c == 3)  b3  = 1; else if (j_c == 2)  b2  = 1;
+                else if (j_c == 1)  b1  = 1; else if (j_c == 0)  b0  = 1;
+            end else begin
+                if (j_c == 11) b11 = 0; else if (j_c == 10) b10 = 0;
+                else if (j_c == 9)  b9  = 0; else if (j_c == 8)  b8  = 0;
+                else if (j_c == 7)  b7  = 0; else if (j_c == 6)  b6  = 0;
+                else if (j_c == 5)  b5  = 0; else if (j_c == 4)  b4  = 0;
+                else if (j_c == 3)  b3  = 0; else if (j_c == 2)  b2  = 0;
+                else if (j_c == 1)  b1  = 0; else if (j_c == 0)  b0  = 0;
+            end
+        end
+
+        if (part >= 2 && part <= 14 && half == 1 && (last_part != part || last_half != 1)) begin
+            step = part - 2;
+            if (step < 0) step = 0;
+            if (step > 12) step = 12;
+            j = 11 - step;
+            d11 = (11 > j) ? (b11 ? Vdd : 0.0) : ((11 == j) ? Vdd : 0.0);
+            d10 = (10 > j) ? (b10 ? Vdd : 0.0) : ((10 == j) ? Vdd : 0.0);
+            d9  = (9  > j) ? (b9  ? Vdd : 0.0) : ((9  == j) ? Vdd : 0.0);
+            d8  = (8  > j) ? (b8  ? Vdd : 0.0) : ((8  == j) ? Vdd : 0.0);
+            d7  = (7  > j) ? (b7  ? Vdd : 0.0) : ((7  == j) ? Vdd : 0.0);
+            d6  = (6  > j) ? (b6  ? Vdd : 0.0) : ((6  == j) ? Vdd : 0.0);
+            d5  = (5  > j) ? (b5  ? Vdd : 0.0) : ((5  == j) ? Vdd : 0.0);
+            d4  = (4  > j) ? (b4  ? Vdd : 0.0) : ((4  == j) ? Vdd : 0.0);
+            d3  = (3  > j) ? (b3  ? Vdd : 0.0) : ((3  == j) ? Vdd : 0.0);
+            d2  = (2  > j) ? (b2  ? Vdd : 0.0) : ((2  == j) ? Vdd : 0.0);
+            d1  = (1  > j) ? (b1  ? Vdd : 0.0) : ((1  == j) ? Vdd : 0.0);
+            d0  = (0  > j) ? (b0  ? Vdd : 0.0) : ((0  == j) ? Vdd : 0.0);
+        end
+
+        // Keep code_real synchronized to decided SAR bits (avoids output lag mismatch).
+        code_real = (b11*2048 + b10*1024 + b9*512 + b8*256 +
+            b7*128 + b6*64 + b5*32 + b4*16 + b3*8 + b2*4 + b1*2 + b0) / 4095.0 * Vdd;
+
+        last_part = part;
+        last_half = half;
+
+        // Sampling switches: connect vinp->v_top_p, vinn->v_top_n during part 1
+        if (use_sampling_switches && part == 1) begin
+            I(vinp)   <+ (V(v_top_p) - V(vinp)) / R_switch_on;
+            I(v_top_p) <+ (V(vinp) - V(v_top_p)) / R_switch_on;
+            I(vinn)   <+ (V(v_top_n) - V(vinn)) / R_switch_on;
+            I(v_top_n) <+ (V(vinn) - V(v_top_n)) / R_switch_on;
+        end
+
+        V(sample_sw) <+ transition((part == 1) ? Vdd : 0.0, T_slew);
+        V(dac_b0) <+ transition(d0*Vdd, T_slew);   V(dac_b1) <+ transition(d1*Vdd, T_slew);   V(dac_b2) <+ transition(d2*Vdd, T_slew);   V(dac_b3) <+ transition(d3*Vdd, T_slew);
+        V(dac_b4) <+ transition(d4*Vdd, T_slew);   V(dac_b5) <+ transition(d5*Vdd, T_slew);   V(dac_b6) <+ transition(d6*Vdd, T_slew);   V(dac_b7) <+ transition(d7*Vdd, T_slew);
+        V(dac_b8) <+ transition(d8*Vdd, T_slew);   V(dac_b9) <+ transition(d9*Vdd, T_slew);   V(dac_b10) <+ transition(d10*Vdd, T_slew); V(dac_b11) <+ transition(d11*Vdd, T_slew);
+        V(dac_b_bar0) <+ transition((1.0-d0)*Vdd, T_slew); V(dac_b_bar1) <+ transition((1.0-d1)*Vdd, T_slew); V(dac_b_bar2) <+ transition((1.0-d2)*Vdd, T_slew); V(dac_b_bar3) <+ transition((1.0-d3)*Vdd, T_slew);
+        V(dac_b_bar4) <+ transition((1.0-d4)*Vdd, T_slew); V(dac_b_bar5) <+ transition((1.0-d5)*Vdd, T_slew); V(dac_b_bar6) <+ transition((1.0-d6)*Vdd, T_slew); V(dac_b_bar7) <+ transition((1.0-d7)*Vdd, T_slew);
+        V(dac_b_bar8) <+ transition((1.0-d8)*Vdd, T_slew); V(dac_b_bar9) <+ transition((1.0-d9)*Vdd, T_slew); V(dac_b_bar10) <+ transition((1.0-d10)*Vdd, T_slew); V(dac_b_bar11) <+ transition((1.0-d11)*Vdd, T_slew);
+        V(code_out) <+ code_real;
+    end
+endmodule

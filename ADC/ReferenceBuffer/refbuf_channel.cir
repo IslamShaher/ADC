@@ -1,0 +1,47 @@
+// Reference Buffer - Per-Channel Buffer Subcircuit
+// Architecture: NMOS source-follower with PMOS current sink, used as a local
+// per-channel reference buffer in a time-interleaved SAR ADC.
+//
+// Interface:
+//   vref_ch      - local channel reference node (to CDAC, decoupling caps)
+//   vref_master  - global master reference node
+//   vdd, vss     - supplies
+//
+// Parameters are chosen to align with existing testbench defaults and to be
+// easily reusable across channels.
+
+simulator lang=spectre
+
+subckt refbuf_channel vref_ch vref_master vdd vss
+    // Channel buffer parameters (use 1.0 V core devices)
+    // FIXED BIASING: Large source follower + PMOS current sink
+    // Source follower: Large for high current drive and low output impedance
+    // PMOS current sink: Better biasing than NMOS sink (VDS = Vout - VSS, but with PMOS we can use VSD = VDD - Vout)
+    // Actually, for PMOS current sink: Source at vref_ch, Drain at vss, so VSD = vref_ch - vss = vref_ch
+    // This is the same as NMOS, so let's use PMOS current source instead (Source at VDD, Drain at vref_ch)
+    // VSD = VDD - vref_ch (higher, easier to satisfy VSD > VSAT for saturation)
+    parameters w_ch=50u l_ch=600n fing_ch=50 w_bias=8u l_bias=600n fing_bias=8 ibias_ch=0.4m
+
+    // PMOS current source (FIXES biasing issue - better than NMOS sink)
+    // For PMOS: VSD = VDD - vref_channel (source-drain voltage, positive for PMOS)
+    // With vref_channel ≈ 0.2-0.5V, VSD ≈ 0.5-0.8V > VSAT (~0.2-0.3V) → saturation!
+    // Create bias reference using diode-connected PMOS
+    MP_BIAS_REF (vbias_p vbias_p vdd vdd) pch l=l_bias w=w_bias nf=fing_bias m=1
+    IBIAS_REF (vbias_p vss) isource dc=ibias_ch type=dc
+    
+    // PMOS current source: supplies current from vdd to vref_channel
+    // Source at vdd, Drain at vref_channel, Gate at vbias_p (from diode-connected ref)
+    // VSD = VDD - vref_channel (can easily be > VSAT for saturation)
+    // This provides bias current for the source follower
+    MP_BIAS (vref_ch vbias_p vdd vdd) pch l=l_bias w=w_bias nf=fing_bias m=1
+
+    // NMOS source follower:
+    //   - Drain at vdd
+    //   - Gate driven by vref_master
+    //   - Source at vref_ch (local reference node)
+    //   - Bulk at vss (global ground)
+    // INCREASED width and fingers for higher gm, higher current drive, and lower output impedance
+    // The PMOS current source provides bias, and NMOS source follower sets the output voltage
+    MN_CH (vdd vref_master vref_ch vss) nch l=l_ch w=w_ch nf=fing_ch m=1
+
+ends refbuf_channel

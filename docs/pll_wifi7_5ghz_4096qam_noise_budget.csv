@@ -1,0 +1,13 @@
+budget_case,block,location_in_loop,allocation_fs_rms,primary_offsets,notes
+nominal,Total_target,system,80,,"LO-only rms jitter target @ 5 GHz (integrated; includes spurs). RSS of nominal block allocations ≈ 79.4 fs."
+nominal,VCO,residual_out_of_loop,60,">BW_loop","Dominant contributor (out-of-band PN shaped by loop). Translate to a VCO PN mask once BW_loop is selected."
+nominal,Reference_XO_and_buffer,in_loop,25,"<BW_loop","XO jitter + buffer + duty-cycle distortion coupling (after any conditioning)."
+nominal,PFD_CP_and_loop_filter,in_loop,25,"<BW_loop","In-band noise floor. In CPPLL path: includes PFD/CP noise + loop-filter resistor noise."
+nominal,Divider_and_fractional_modulation,mixed,35,"around_BW_loop_and_higher","Includes N-divider added jitter + ΣΔ quantization shaping + DTC/sampling nonlinearity as wideband noise."
+nominal,Spur_budget_equivalent,mixed,15,,"Keep deterministic spurs as separate acceptance limits (dBc). This row is an ‘equivalent jitter’ placeholder for budgeting."
+worst_case,Total_target,system,95,,"Worst-case LO-only rms jitter budget for yield (PVT + coupling + calibration residuals). RSS of worst-case block allocations ≈ 94.1 fs."
+worst_case,VCO,residual_out_of_loop,70,">BW_loop","Allow for worse tank Q and higher 1/f^3 corner (SS corner, low VDD, high T)."
+worst_case,Reference_XO_and_buffer,in_loop,35,"<BW_loop","Allow for worse XO jitter and/or poorer on-chip isolation."
+worst_case,PFD_CP_and_loop_filter,in_loop,30,"<BW_loop","Allow for higher flicker and mismatch at corners (mitigated by sizing/power)."
+worst_case,Divider_and_fractional_modulation,mixed,40,"around_BW_loop_and_higher","Allow for residual DTC INL/DNL, ΣΔ idle tones, divider sensitivity; background calibration should keep tones bounded."
+worst_case,Spur_budget_equivalent,mixed,15,,"Equivalent jitter placeholder for worst-case spurs (still enforce explicit spur limits in dBc)."

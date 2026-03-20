@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" font-family="sans-serif" font-size="12">
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+    </marker>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8f9fa"/>
+      <stop offset="100%" style="stop-color:#e9ecef"/>
+    </linearGradient>
+    <linearGradient id="block" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#dee2e6"/>
+      <stop offset="100%" style="stop-color:#ced4da"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="280" fill="url(#bg)"/>
+  <text x="240" y="22" text-anchor="middle" font-weight="bold" font-size="14">CTLE AC Response Testbench</text>
+  <text x="240" y="38" text-anchor="middle" font-size="10" fill="#555">tb_ctle_ac  differential AC excitation, measure outp/outn</text>
+
+  <!-- Left: Sources -->
+  <g id="sources">
+    <rect x="20" y="55" width="100" height="60" rx="4" fill="url(#block)" stroke="#495057" stroke-width="1"/>
+    <text x="70" y="75" text-anchor="middle" font-weight="bold">VAC_P</text>
+    <text x="70" y="90" text-anchor="middle" font-size="10">dc=0.6, ac=0.5</text>
+    <text x="70" y="105" text-anchor="middle" font-size="10" fill="#0d6efd">+ � inp</text>
+
+    <rect x="20" y="125" width="100" height="60" rx="4" fill="url(#block)" stroke="#495057" stroke-width="1"/>
+    <text x="70" y="145" text-anchor="middle" font-weight="bold">VAC_N</text>
+    <text x="70" y="160" text-anchor="middle" font-size="10">dc=0.6, ac=-0.5</text>
+    <text x="70" y="175" text-anchor="middle" font-size="10" fill="#0d6efd">+ � inn</text>
+
+    <rect x="20" y="195" width="80" height="40" rx="4" fill="#d1e7dd" stroke="#198754" stroke-width="1"/>
+    <text x="60" y="218" text-anchor="middle" font-weight="bold">VDD</text>
+    <text x="60" y="230" text-anchor="middle" font-size="10">1.0 V</text>
+
+    <rect x="20" y="20" width="80" height="30" rx="4" fill="#f8d7da" stroke="#dc3545" stroke-width="1"/>
+    <text x="60" y="40" text-anchor="middle" font-weight="bold">VSS</text>
+    <text x="60" y="52" text-anchor="middle" font-size="10">0 V</text>
+  </g>
+
+  <!-- Center: CTLE block -->
+  <g id="ctle">
+    <rect x="180" y="70" width="120" height="140" rx="6" fill="#cfe2ff" stroke="#0d6efd" stroke-width="2"/>
+    <text x="240" y="100" text-anchor="middle" font-weight="bold" font-size="13">XCTLE</text>
+    <text x="240" y="118" text-anchor="middle" font-size="11" fill="#333">ctletest</text>
+    <text x="240" y="140" text-anchor="middle" font-size="10">inp, inn</text>
+    <line x1="200" y1="145" x2="280" y2="145" stroke="#6c757d" stroke-dasharray="4 2"/>
+    <text x="240" y="162" text-anchor="middle" font-size="10" fill="#198754">outp, outn</text>
+    <text x="240" y="195" text-anchor="middle" font-size="9" fill="#555">vdd, vss</text>
+  </g>
+
+  <!-- Right: Output labels -->
+  <g id="outputs">
+    <rect x="360" y="85" width="100" height="50" rx="4" fill="#e7f3ff" stroke="#0d6efd" stroke-width="1"/>
+    <text x="410" y="108" text-anchor="middle" font-weight="bold">outp</text>
+    <text x="410" y="125" text-anchor="middle" font-size="10">(AC measure)</text>
+
+    <rect x="360" y="145" width="100" height="50" rx="4" fill="#e7f3ff" stroke="#0d6efd" stroke-width="1"/>
+    <text x="410" y="168" text-anchor="middle" font-weight="bold">outn</text>
+    <text x="410" y="185" text-anchor="middle" font-size="10">(AC measure)</text>
+  </g>
+
+  <!-- Wires -->
+  <path d="M 120 85 L 175 120" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 120 155 L 175 150" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 300 120 L 355 110" stroke="#198754" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 300 150 L 355 170" stroke="#198754" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 100 215 L 180 200" stroke="#198754" stroke-width="1" fill="none"/>
+  <path d="M 100 35 L 180 90" stroke="#dc3545" stroke-width="1" fill="none"/>
+
+  <!-- Ground -->
+  <g id="gnd">
+    <line x1="70" y1="245" x2="70" y2="235" stroke="#333" stroke-width="1"/>
+    <line x1="55" y1="245" x2="85" y2="245" stroke="#333" stroke-width="1"/>
+    <line x1="62" y1="251" x2="78" y2="251" stroke="#333" stroke-width="1"/>
+    <line x1="67" y1="257" x2="73" y2="257" stroke="#333" stroke-width="1"/>
+    <text x="90" y="250" font-size="10">gnd</text>
+  </g>
+  <path d="M 70 235 L 70 185" stroke="#333" stroke-width="1"/>
+  <path d="M 70 235 L 70 115" stroke="#333" stroke-width="1"/>
+
+  <!-- Analysis box -->
+  <rect x="150" y="245" width="180" height="28" rx="4" fill="#fff3cd" stroke="#ffc107" stroke-width="1"/>
+  <text x="240" y="262" text-anchor="middle" font-size="11">ac ac start=100 stop=10G dec=100</text>
+</svg>

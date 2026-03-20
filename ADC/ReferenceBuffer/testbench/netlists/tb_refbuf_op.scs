@@ -1,0 +1,50 @@
+// Reference Buffer Operating Point Analysis
+// Purpose: Extract VDS, VDSAT, gm, gds for all devices to check biasing
+// Target: gm/gds > 10 for all devices
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include reference buffer subcircuits
+include "refbuf_master.cir"
+include "refbuf_channel.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vref_in=0.75
+parameters w_master=10u l_master=600n w_channel=50u l_channel=600n fing_channel=50
+parameters w_bias=8u l_bias=600n fing_bias=8 ibias_channel=0.4m
+parameters cload=50p
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+VREF_IN (vref_in 0) vsource dc=vref_in type=dc
+
+// Master Buffer (subcircuit)
+XREF_MASTER (vref_master vref_in vdd vss) refbuf_master
+
+// Per-Channel Buffer (subcircuit)
+XREF_CH (vref_channel vref_master vdd vss) refbuf_channel \
+    w_ch=w_channel l_ch=l_channel fing_ch=fing_channel \
+    w_bias=w_bias l_bias=l_bias fing_bias=fing_bias ibias_ch=ibias_channel
+
+// Load capacitance (CDAC + routing)
+C_LOAD (vref_channel 0) capacitor c=cload
+
+// Measurement resistor (probe)
+R_MEAS (vref_channel 0) resistor r=1Meg
+
+// DC analysis: Sweep common mode from 0V to 1V in 100mV steps
+// This will show how biasing (VDS, VDSAT, gm/gds) varies with common mode
+dc dc dev=VREF_IN param=dc start=0.0 stop=1.0 step=0.1
+
+// Save all device parameters
+save vref_in vref_master vref_channel
+// Save device operating point parameters (device:parameter syntax)
+save XREF_CH.MN_CH:vds XREF_CH.MN_CH:vgs XREF_CH.MN_CH:vdsat XREF_CH.MN_CH:gm XREF_CH.MN_CH:gds XREF_CH.MN_CH:gmb XREF_CH.MN_CH:ids
+save XREF_CH.MP_BIAS:vds XREF_CH.MP_BIAS:vgs XREF_CH.MP_BIAS:vdsat XREF_CH.MP_BIAS:gm XREF_CH.MP_BIAS:gds XREF_CH.MP_BIAS:gmb XREF_CH.MP_BIAS:ids
+save XREF_CH.MP_BIAS_REF:vds XREF_CH.MP_BIAS_REF:vgs XREF_CH.MP_BIAS_REF:vdsat XREF_CH.MP_BIAS_REF:gm XREF_CH.MP_BIAS_REF:gds XREF_CH.MP_BIAS_REF:gmb XREF_CH.MP_BIAS_REF:ids

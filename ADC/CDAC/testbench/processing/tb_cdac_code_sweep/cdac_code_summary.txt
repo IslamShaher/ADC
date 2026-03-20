@@ -1,0 +1,21 @@
+======================================================================
+CDAC Code Sweep Analysis Summary
+======================================================================
+
+ Code  Code_MSB  Code_LSB Code_Binary  Vout_Diff_Expected_mV  Vout_Single_Expected_mV Vout_Diff_Simulated_mV Vout_Single_Simulated_mV Error_mV Error_LSB Settling_Time_ns
+    0         0         0 00000000000               0.000000               500.000000                   None                     None     None      None             None
+    1         0         1 00000000001               0.976562               500.488281                   None                     None     None      None             None
+   16         0        16 00000010000              15.625000               507.812500                   None                     None     None      None             None
+   32         0        32 00000100000              31.250000               515.625000                   None                     None     None      None             None
+   64         1         0 00001000000              62.500000               531.250000                   None                     None     None      None             None
+  128         2         0 00010000000             125.000000               562.500000                   None                     None     None      None             None
+  256         4         0 00100000000             250.000000               625.000000                   None                     None     None      None             None
+  512         8         0 01000000000             500.000000               750.000000                   None                     None     None      None             None
+ 1024        16         0 10000000000            1000.000000              1000.000000                   None                     None     None      None             None
+ 2047        31        63 11111111111            1999.023438              1499.511719                   None                     None     None      None             None
+
+Expected Output Formula:
+Vout_diff = (Code / 2048) * (Vrefp - Vrefn) * 2
+Where: Code = 0 to 2047 (11-bit)
+       Vrefp = 1.0 V, Vrefn = 0.0 V
+       Differential output = 2x single-ended

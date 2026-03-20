@@ -1,0 +1,28 @@
+// Charge Pump Current Matching - Tier 2 Functional Testbench
+// Purpose: Measure UP vs DN current matching for spur control
+// Target: |Iup-Idn|/Icp < 1%; symmetric charge delivery
+// Uses ideal current sources; measure via V across 1-ohm sense resistors
+
+simulator lang=spectre
+
+parameters iup=100u idn=100u
+parameters rsense=1
+
+// VDD
+VDD (vdd 0) vsource dc=1.0 type=dc
+
+// UP path: IUP flows vdd -> n_up; R_up senses Iup (V = Iup*1)
+IUP (vdd n_up) isource dc=iup type=dc
+R_UP (n_up cp_out) resistor r=rsense
+
+// DN path: IDN flows cp_out -> n_dn; R_dn senses Idn
+R_DN (cp_out n_dn) resistor r=rsense
+IDN (n_dn 0) isource dc=idn type=dc
+
+// Bias cp_out for DC path (sinks sources Iup-Idn)
+VBIAS (cp_out 0) vsource dc=0.75 type=dc
+
+// DC operating point
+dc dc
+
+save n_up cp_out n_dn

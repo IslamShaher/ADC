@@ -1,0 +1,12 @@
+// 3rd-order passive loop filter (standard type-II)
+// Z(s)=(1+sR1C1)/(s(C1+C2)(1+s*R1*C1*C2/(C1+C2))); fz=1/(2*pi*R1*C1), fp2=1/(2*pi*R1*Cpar)
+// Topology: out --[R1]--[C1]-- gnd; out --[C2]-- gnd
+
+simulator lang=spectre
+
+subckt lf_passive out gnd
+    parameters r1=16k c1=20p c2=2p
+    R1 (out n1) resistor r=r1
+    C1 (n1 gnd) capacitor c=c1
+    C2 (out gnd) capacitor c=c2
+ends lf_passive

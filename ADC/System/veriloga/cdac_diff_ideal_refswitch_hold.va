@@ -1,0 +1,59 @@
+// Ideal differential CDAC/reference switching model.
+// Sampling is performed by external transmission gates into top-plate caps.
+// This block captures the sampled top-plate voltages when sample_sw opens,
+// then applies ideal DAC/reference switching during conversion only.
+
+`include "disciplines.vams"
+`include "constants.vams"
+
+module cdac_diff_ideal_refswitch_hold(v_top_p, v_top_n, vref, sample_sw,
+    ctrl0, ctrl1, ctrl2, ctrl3, ctrl4, ctrl5, ctrl6, ctrl7,
+    ctrl8, ctrl9, ctrl10, ctrl11);
+
+    inout v_top_p, v_top_n, vref;
+    input sample_sw;
+    input ctrl0, ctrl1, ctrl2, ctrl3, ctrl4, ctrl5, ctrl6, ctrl7;
+    input ctrl8, ctrl9, ctrl10, ctrl11;
+
+    electrical v_top_p, v_top_n, vref, sample_sw;
+    electrical ctrl0, ctrl1, ctrl2, ctrl3, ctrl4, ctrl5, ctrl6, ctrl7;
+    electrical ctrl8, ctrl9, ctrl10, ctrl11;
+
+    parameter real Rdrive = 5.0;
+
+    real V_sampled_p, V_sampled_n, verr_p, verr_n;
+    integer code;
+
+    analog begin
+        @(initial_step) begin
+            V_sampled_p = 0.0;
+            V_sampled_n = 0.0;
+        end
+
+        @(cross(V(sample_sw) - 0.5, -1)) begin
+            V_sampled_p = V(v_top_p);
+            V_sampled_n = V(v_top_n);
+        end
+
+        code = 0;
+        if (V(ctrl11) > 0.5) code = code + 2048;
+        if (V(ctrl10) > 0.5) code = code + 1024;
+        if (V(ctrl9)  > 0.5) code = code + 512;
+        if (V(ctrl8)  > 0.5) code = code + 256;
+        if (V(ctrl7)  > 0.5) code = code + 128;
+        if (V(ctrl6)  > 0.5) code = code + 64;
+        if (V(ctrl5)  > 0.5) code = code + 32;
+        if (V(ctrl4)  > 0.5) code = code + 16;
+        if (V(ctrl3)  > 0.5) code = code + 8;
+        if (V(ctrl2)  > 0.5) code = code + 4;
+        if (V(ctrl1)  > 0.5) code = code + 2;
+        if (V(ctrl0)  > 0.5) code = code + 1;
+
+        if (V(sample_sw) <= 0.5) begin
+            verr_p = V_sampled_p - (code / 4095.0) * V(vref) - V(v_top_p);
+            verr_n = V_sampled_n - ((4095.0 - code) / 4095.0) * V(vref) - V(v_top_n);
+            I(v_top_p) <+ verr_p / Rdrive;
+            I(v_top_n) <+ verr_n / Rdrive;
+        end
+    end
+endmodule

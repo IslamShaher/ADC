@@ -1,0 +1,52 @@
+// Reference Buffer Settling Time Testbench
+// Purpose: Measure output settling after load step
+// Target: < 1 ns settling to 0.1% accuracy
+// Method: Apply load current step, measure output settling
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include reference buffer subcircuits (local files copied to /tmp on VM)
+include "refbuf_master.cir"
+include "refbuf_channel.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vref_in=0.75
+parameters w_master=10u l_master=600n w_channel=40u l_channel=600n fing_channel=40
+parameters ibias_master=2m ibias_channel=0.7m
+parameters cload=50p
+parameters iload_min=0 iload_max=20m  // Load current: 0 to 20 mA
+
+// Supply
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+VREF_IN (vref_in 0) vsource dc=vref_in type=dc
+
+// Master Buffer (subcircuit)
+XREF_MASTER (vref_master vref_in vdd vss) refbuf_master
+
+// Per-Channel Buffer (subcircuit)
+XREF_CH (vref_channel vref_master vdd vss) refbuf_channel \
+    w_ch=w_channel l_ch=l_channel fing_ch=fing_channel ibias_ch=ibias_channel
+
+// Load capacitance
+C_LOAD (vref_channel 0) capacitor c=cload
+C_DECOUPLE (vref_channel 0) capacitor c=5p  // MAX 5pF as requested
+
+// Load current (step from 0 to 20 mA)
+ILOAD (vref_channel 0) isource type=pulse val0=iload_min val1=iload_max \
+    period=10n width=5n rise=10p fall=10p
+
+// Measurement
+R_MEAS (vref_channel 0) resistor r=1Meg
+
+// Analysis: Transient to measure settling
+tran tran stop=10n start=0 step=1p
+
+// Save outputs
+save vref_in vref_master vref_channel
+save ILOAD:ids MN_CH:ids

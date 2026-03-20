@@ -1,0 +1,320 @@
+// CDAC Code Sweep Testbench (FULL 11-bit)
+// Purpose: Measure transient output for different CDAC codes with per-bit switching
+// Model: Binary-weighted CDAC using PDK MOM caps (crtmom) and TG-like switches (NMOS+PMOS assist)
+// Notes:
+// - This testbench creates a real switching event at t_step using PWL controls.
+// - Expected ideal Vdiff ~= ((code-1024)/1024)*(Vrefp-Vrefn) (midscale-centered).
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rtmom
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_lvt
+
+// Global parameters
+parameters vdd=1.0 vss=0.0 vrefp=1.0 vrefn=0.0 vcm=0.5
+parameters r_refbuf=0.5 c_load=30f
+parameters r_meas=1T
+
+// Control-step timing (for transient step response)
+// Keep stop time short for code-sweep linearity (conversion done at ~t_done); reduces raw size/copy time.
+parameters t_step=1n tr_ctrl=50p t_ramp=t_step+tr_ctrl t_stop=6n
+// Reset window: before t_step force all bottom plates to Vcm and gate OFF all Vref switches
+parameters tr_reset=50p t_ramp_rst=t_step+tr_reset
+
+// Sequential switching schedule (avoid simultaneous switching)
+// After reset releases (t_ramp_rst), update bits one-by-one every dt_bit.
+parameters dt_bit=200p
+parameters t_conv0=t_ramp_rst+200p
+parameters tb0=t_conv0
+parameters tb1=t_conv0+1*dt_bit
+parameters tb2=t_conv0+2*dt_bit
+parameters tb3=t_conv0+3*dt_bit
+parameters tb4=t_conv0+4*dt_bit
+parameters tb5=t_conv0+5*dt_bit
+parameters tb6=t_conv0+6*dt_bit
+parameters tb7=t_conv0+7*dt_bit
+parameters tb8=t_conv0+8*dt_bit
+parameters tb9=t_conv0+9*dt_bit
+parameters tb10=t_conv0+10*dt_bit
+parameters t_done=tb10+tr_ctrl
+
+// Switch sizing
+parameters w_sw_n=20u l_sw_n=60n m_sw_n=4
+// PMOS (pch_25) has strict W/L ranges; use legal per-finger width and scale with m
+parameters w_sw_p=0.9u l_sw_p=0.3u m_sw_p=40
+
+// Unit MOM cap geometry; scale binary weights with mf
+parameters nv_u=16 nh_u=16 w_mom=0.14u s_mom=0.14u
+
+// Code bits (to be set by script): b0..b10 in {0,1}
+parameters b0=1.0  b0_bar=vdd-b0
+parameters b1=0.0  b1_bar=vdd-b1
+parameters b2=0.0  b2_bar=vdd-b2
+parameters b3=1.0  b3_bar=vdd-b3
+parameters b4=1.0  b4_bar=vdd-b4
+parameters b5=0.0  b5_bar=vdd-b5
+parameters b6=0.0  b6_bar=vdd-b6
+parameters b7=0.0  b7_bar=vdd-b7
+parameters b8=0.0  b8_bar=vdd-b8
+parameters b9=0.0  b9_bar=vdd-b9
+parameters b10=0.0 b10_bar=vdd-b10
+
+// Supply voltages
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Reference voltages (with optional source resistance)
+VREFP_SRC (vrefp_src 0) vsource dc=vrefp type=dc
+VREFN_SRC (vrefn_src 0) vsource dc=vrefn type=dc
+VCM (vcm 0) vsource dc=vcm type=dc
+R_REFBUF_P (vrefp_src vrefp) resistor r=r_refbuf
+R_REFBUF_N (vrefn_src vrefn) resistor r=r_refbuf
+
+// Output nodes (comparator inputs)
+// Top plates of the capacitor arrays connect here
+// Bottom plates are switched per-bit between Vrefp and Vrefn (differential complementary)
+// Output load
+C_LOAD_P (voutp 0) capacitor c=c_load
+C_LOAD_N (voutn 0) capacitor c=c_load
+// Provide a weak DC path to common-mode (avoid gmin to ground / CM drift)
+// IMPORTANT: keep this extremely large so it doesn't corrupt the CDAC state in transient
+R_MEAS_P (voutp vcm) resistor r=r_meas
+R_MEAS_N (voutn vcm) resistor r=r_meas
+
+// Reset/precharge: during reset (vreset=1), clamp top plates to Vcm
+// Use TG-style clamp so Vcm (midrail) is strongly passed.
+SW_VOUTP_RST_N (voutp vreset vcm 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_VOUTP_RST_P (voutp vreset_bar vcm vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_VOUTN_RST_N (voutn vreset vcm 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_VOUTN_RST_P (voutn vreset_bar vcm vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Helper macro-like comment: MOS order is (drain gate source bulk)
+// Control sources: PWL step from 0 -> bX at t_step
+// Global reset controls
+VRESET (vreset 0) vsource type=pwl wave=[0 vdd t_step vdd t_ramp_rst 0 t_stop 0]
+VRESETB (vreset_bar 0) vsource type=pwl wave=[0 0 t_step 0 t_ramp_rst vdd t_stop vdd]
+
+// Bit 0
+VB0  (vb0 0)  vsource type=pwl wave=[0 0 tb0 0 (tb0+tr_ctrl) b0  t_stop b0]
+VB0B (vb0b 0) vsource type=pwl wave=[0 vdd tb0 vdd (tb0+tr_ctrl) b0_bar t_stop b0_bar]
+// Bit 1
+VB1  (vb1 0)  vsource type=pwl wave=[0 0 tb1 0 (tb1+tr_ctrl) b1  t_stop b1]
+VB1B (vb1b 0) vsource type=pwl wave=[0 vdd tb1 vdd (tb1+tr_ctrl) b1_bar t_stop b1_bar]
+// Bit 2
+VB2  (vb2 0)  vsource type=pwl wave=[0 0 tb2 0 (tb2+tr_ctrl) b2  t_stop b2]
+VB2B (vb2b 0) vsource type=pwl wave=[0 vdd tb2 vdd (tb2+tr_ctrl) b2_bar t_stop b2_bar]
+// Bit 3
+VB3  (vb3 0)  vsource type=pwl wave=[0 0 tb3 0 (tb3+tr_ctrl) b3  t_stop b3]
+VB3B (vb3b 0) vsource type=pwl wave=[0 vdd tb3 vdd (tb3+tr_ctrl) b3_bar t_stop b3_bar]
+// Bit 4
+VB4  (vb4 0)  vsource type=pwl wave=[0 0 tb4 0 (tb4+tr_ctrl) b4  t_stop b4]
+VB4B (vb4b 0) vsource type=pwl wave=[0 vdd tb4 vdd (tb4+tr_ctrl) b4_bar t_stop b4_bar]
+// Bit 5
+VB5  (vb5 0)  vsource type=pwl wave=[0 0 tb5 0 (tb5+tr_ctrl) b5  t_stop b5]
+VB5B (vb5b 0) vsource type=pwl wave=[0 vdd tb5 vdd (tb5+tr_ctrl) b5_bar t_stop b5_bar]
+// Bit 6
+VB6  (vb6 0)  vsource type=pwl wave=[0 0 tb6 0 (tb6+tr_ctrl) b6  t_stop b6]
+VB6B (vb6b 0) vsource type=pwl wave=[0 vdd tb6 vdd (tb6+tr_ctrl) b6_bar t_stop b6_bar]
+// Bit 7
+VB7  (vb7 0)  vsource type=pwl wave=[0 0 tb7 0 (tb7+tr_ctrl) b7  t_stop b7]
+VB7B (vb7b 0) vsource type=pwl wave=[0 vdd tb7 vdd (tb7+tr_ctrl) b7_bar t_stop b7_bar]
+// Bit 8
+VB8  (vb8 0)  vsource type=pwl wave=[0 0 tb8 0 (tb8+tr_ctrl) b8  t_stop b8]
+VB8B (vb8b 0) vsource type=pwl wave=[0 vdd tb8 vdd (tb8+tr_ctrl) b8_bar t_stop b8_bar]
+// Bit 9
+VB9  (vb9 0)  vsource type=pwl wave=[0 0 tb9 0 (tb9+tr_ctrl) b9  t_stop b9]
+VB9B (vb9b 0) vsource type=pwl wave=[0 vdd tb9 vdd (tb9+tr_ctrl) b9_bar t_stop b9_bar]
+// Bit 10 (MSB)
+VB10  (vb10 0)  vsource type=pwl wave=[0 0 tb10 0 (tb10+tr_ctrl) b10  t_stop b10]
+VB10B (vb10b 0) vsource type=pwl wave=[0 vdd tb10 vdd (tb10+tr_ctrl) b10_bar t_stop b10_bar]
+
+// Conversion done marker (useful to anchor settling measurement)
+VDONE (vdone 0) vsource type=pwl wave=[0 0 t_done 0 (t_done+tr_ctrl) vdd t_stop vdd]
+
+// Gate the bit controls with reset_bar so Vref switches are OFF during reset
+// (Spectre bsource expression; vdd=1 so simple multiplication acts like AND)
+BVB0E   (vb0e 0)   bsource v=V(vb0)*V(vreset_bar)
+BVB0BE  (vb0be 0)  bsource v=V(vb0b)*V(vreset_bar)
+BVB1E   (vb1e 0)   bsource v=V(vb1)*V(vreset_bar)
+BVB1BE  (vb1be 0)  bsource v=V(vb1b)*V(vreset_bar)
+BVB2E   (vb2e 0)   bsource v=V(vb2)*V(vreset_bar)
+BVB2BE  (vb2be 0)  bsource v=V(vb2b)*V(vreset_bar)
+BVB3E   (vb3e 0)   bsource v=V(vb3)*V(vreset_bar)
+BVB3BE  (vb3be 0)  bsource v=V(vb3b)*V(vreset_bar)
+BVB4E   (vb4e 0)   bsource v=V(vb4)*V(vreset_bar)
+BVB4BE  (vb4be 0)  bsource v=V(vb4b)*V(vreset_bar)
+BVB5E   (vb5e 0)   bsource v=V(vb5)*V(vreset_bar)
+BVB5BE  (vb5be 0)  bsource v=V(vb5b)*V(vreset_bar)
+BVB6E   (vb6e 0)   bsource v=V(vb6)*V(vreset_bar)
+BVB6BE  (vb6be 0)  bsource v=V(vb6b)*V(vreset_bar)
+BVB7E   (vb7e 0)   bsource v=V(vb7)*V(vreset_bar)
+BVB7BE  (vb7be 0)  bsource v=V(vb7b)*V(vreset_bar)
+BVB8E   (vb8e 0)   bsource v=V(vb8)*V(vreset_bar)
+BVB8BE  (vb8be 0)  bsource v=V(vb8b)*V(vreset_bar)
+BVB9E   (vb9e 0)   bsource v=V(vb9)*V(vreset_bar)
+BVB9BE  (vb9be 0)  bsource v=V(vb9b)*V(vreset_bar)
+BVB10E  (vb10e 0)  bsource v=V(vb10)*V(vreset_bar)
+BVB10BE (vb10be 0) bsource v=V(vb10b)*V(vreset_bar)
+
+// --- Capacitors (binary weighted via mf) ---
+// Positive side bottom nodes
+CB0P  (voutp bp0  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=1
+CB1P  (voutp bp1  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=2
+CB2P  (voutp bp2  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=4
+CB3P  (voutp bp3  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=8
+CB4P  (voutp bp4  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=16
+CB5P  (voutp bp5  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=32
+CB6P  (voutp bp6  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=64
+CB7P  (voutp bp7  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=128
+CB8P  (voutp bp8  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=256
+CB9P  (voutp bp9  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=512
+CB10P (voutp bp10 0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=1024
+
+// Negative side bottom nodes
+CB0N  (voutn bn0  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=1
+CB1N  (voutn bn1  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=2
+CB2N  (voutn bn2  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=4
+CB3N  (voutn bn3  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=8
+CB4N  (voutn bn4  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=16
+CB5N  (voutn bn5  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=32
+CB6N  (voutn bn6  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=64
+CB7N  (voutn bn7  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=128
+CB8N  (voutn bn8  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=256
+CB9N  (voutn bn9  0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=512
+CB10N (voutn bn10 0) crtmom nv=nv_u nh=nh_u w=w_mom s=s_mom mf=1024
+
+// --- Switches (bottom-plate switching) ---
+// For each bit:
+// Positive bottom bpX: if bX=1 connect to Vrefp else connect to Vrefn.
+// Negative bottom bnX: if bX=1 connect to Vrefn else connect to Vrefp. (complementary)
+//
+// High-side to Vrefp uses NMOS + PMOS assist to pass a strong '1'.
+// Low-side to Vrefn uses NMOS only (Vrefn ~ 0V).
+
+// Bit0
+SW_BP0_RST  (vcm vreset bp0 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN0_RST  (vcm vreset bn0 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP0_HI_N (vrefp vb0e  bp0 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP0_HI_P (bp0  vb0be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP0_LO   (vrefn vb0be bp0 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN0_LO   (vrefn vb0e  bn0 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN0_HI_N (vrefp vb0be bn0 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN0_HI_P (bn0  vb0e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit1
+SW_BP1_RST  (vcm vreset bp1 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN1_RST  (vcm vreset bn1 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP1_HI_N (vrefp vb1e  bp1 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP1_HI_P (bp1  vb1be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP1_LO   (vrefn vb1be bp1 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN1_LO   (vrefn vb1e  bn1 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN1_HI_N (vrefp vb1be bn1 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN1_HI_P (bn1  vb1e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit2
+SW_BP2_RST  (vcm vreset bp2 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN2_RST  (vcm vreset bn2 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP2_HI_N (vrefp vb2e  bp2 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP2_HI_P (bp2  vb2be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP2_LO   (vrefn vb2be bp2 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN2_LO   (vrefn vb2e  bn2 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN2_HI_N (vrefp vb2be bn2 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN2_HI_P (bn2  vb2e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit3
+SW_BP3_RST  (vcm vreset bp3 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN3_RST  (vcm vreset bn3 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP3_HI_N (vrefp vb3e  bp3 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP3_HI_P (bp3  vb3be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP3_LO   (vrefn vb3be bp3 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN3_LO   (vrefn vb3e  bn3 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN3_HI_N (vrefp vb3be bn3 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN3_HI_P (bn3  vb3e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit4
+SW_BP4_RST  (vcm vreset bp4 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN4_RST  (vcm vreset bn4 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP4_HI_N (vrefp vb4e  bp4 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP4_HI_P (bp4  vb4be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP4_LO   (vrefn vb4be bp4 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN4_LO   (vrefn vb4e  bn4 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN4_HI_N (vrefp vb4be bn4 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN4_HI_P (bn4  vb4e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit5
+SW_BP5_RST  (vcm vreset bp5 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN5_RST  (vcm vreset bn5 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP5_HI_N (vrefp vb5e  bp5 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP5_HI_P (bp5  vb5be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP5_LO   (vrefn vb5be bp5 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN5_LO   (vrefn vb5e  bn5 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN5_HI_N (vrefp vb5be bn5 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN5_HI_P (bn5  vb5e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit6
+SW_BP6_RST  (vcm vreset bp6 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN6_RST  (vcm vreset bn6 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP6_HI_N (vrefp vb6e  bp6 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP6_HI_P (bp6  vb6be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP6_LO   (vrefn vb6be bp6 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN6_LO   (vrefn vb6e  bn6 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN6_HI_N (vrefp vb6be bn6 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN6_HI_P (bn6  vb6e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit7
+SW_BP7_RST  (vcm vreset bp7 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN7_RST  (vcm vreset bn7 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP7_HI_N (vrefp vb7e  bp7 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP7_HI_P (bp7  vb7be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP7_LO   (vrefn vb7be bp7 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN7_LO   (vrefn vb7e  bn7 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN7_HI_N (vrefp vb7be bn7 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN7_HI_P (bn7  vb7e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit8
+SW_BP8_RST  (vcm vreset bp8 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN8_RST  (vcm vreset bn8 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP8_HI_N (vrefp vb8e  bp8 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP8_HI_P (bp8  vb8be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP8_LO   (vrefn vb8be bp8 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN8_LO   (vrefn vb8e  bn8 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN8_HI_N (vrefp vb8be bn8 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN8_HI_P (bn8  vb8e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit9
+SW_BP9_RST  (vcm vreset bp9 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN9_RST  (vcm vreset bn9 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP9_HI_N (vrefp vb9e  bp9 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP9_HI_P (bp9  vb9be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP9_LO   (vrefn vb9be bp9 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN9_LO   (vrefn vb9e  bn9 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN9_HI_N (vrefp vb9be bn9 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN9_HI_P (bn9  vb9e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bit10
+SW_BP10_RST  (vcm vreset bp10 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN10_RST  (vcm vreset bn10 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP10_HI_N (vrefp vb10e  bp10 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP10_HI_P (bp10 vb10be vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BP10_LO   (vrefn vb10be bp10 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN10_LO   (vrefn vb10e  bn10 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN10_HI_N (vrefp vb10be bn10 0) nch_lvt l=l_sw_n w=w_sw_n m=m_sw_n sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+SW_BN10_HI_P (bn10 vb10e  vrefp vdd) pch_25 l=l_sw_p w=w_sw_p m=m_sw_p sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Initial conditions (start from Vcm)
+ic voutp=vcm voutn=vcm
+
+// Analysis: Transient
+tran tran stop=t_stop start=0 step=0.1p
+
+// Save
+save voutp voutn
+save vrefp vrefn vcm
+save vreset vreset_bar
+save vdone
+// Minimize saved signals to speed up sweep runs (DNL/INL only need outputs and markers)
+

@@ -1,0 +1,19 @@
+// Loop Filter R1 Thermal Noise - Tier 3 Testbench
+// Purpose: R1 thermal noise at Vtune node
+// Target: v_n^2 = 4kTR1; jitter budget ≤25 fs
+// R1=16k contributes thermal noise; AC analysis captures transfer
+
+simulator lang=spectre
+
+parameters c1=20p c2=2p r1=16k ac_amp=1m vdc=0
+
+// AC drive from voltage source: mag=ac_amp, dc=vdc
+// Type-II: vtune --[R1]--[C1]-- gnd; vtune --[C2]-- gnd
+VDRV (vtune 0) vsource dc=vdc mag=ac_amp type=dc
+R1 (vtune n1) resistor r=r1
+C1 (n1 0) capacitor c=c1
+C2 (vtune 0) capacitor c=c2
+
+ac ac start=1 stop=20Meg dec=50
+
+save vtune VDRV:p

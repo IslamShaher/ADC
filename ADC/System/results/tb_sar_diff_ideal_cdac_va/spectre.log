@@ -1,0 +1,116 @@
+
+Cadence (R) Virtuoso (R) Spectre (R) Circuit Simulator
+Version 7.1.1.187.isr11 32bit -- 18 Aug 2009
+Copyright (C) 1989-2009 Cadence Design Systems, Inc. All rights reserved
+        worldwide. Cadence, Virtuoso and Spectre are registered trademarks of
+        Cadence Design Systems, Inc. All others are the property of their
+        respective holders.
+
+Protected by U.S. Patents: 
+        5,610,847; 5,790,436; 5,812,431; 5,859,785; 5,949,992; 5,987,238; 
+        6,088,523; 6,101,323; 6,151,698; 6,181,754; 6,260,176; 6,278,964; 
+        6,349,272; 6,374,390; 6,493,849; 6,504,885; 6,618,837; 6,636,839; 
+        6,778,025; 6,832,358; 6,851,097; 6,928,626; 7,024,652; 7,035,782; 
+        7,085,700; 7,143,021; 7,493,240.
+
+Includes RSA BSAFE(R) Cryptographic or Security Protocol Software from RSA
+        Security, Inc.
+
+User: root   Host: localhost.localdomain   HostID: 7F0100   PID: 11134
+Memory  available: 7.4050 GB  physical: 8.3771 GB
+CPU(1 of 8):  CPU 0  Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz  2592.001MHz
+
+Simulating `tb_sar_diff_ideal_cdac_va.scs' on localhost.localdomain at 10:32:58
+        PM, Sun Mar 15, 2026 (process id: 11134).
+Installed compiled interface for diff_sine_source_va.
+
+Warning from spectre during AHDL read-in.
+    WARNING (VACOMP-1115): "/tmp/sar_diff_va/sar_diff_phase.va", near line 138:
+        The compiler found no rise and fall times for the transition and no
+        `default_transition directive. Assuming ideal transition.
+    WARNING (VACOMP-1115): "/tmp/sar_diff_va/sar_diff_phase.va", near line 138:
+        The compiler found no rise and fall times for the transition and no
+        `default_transition directive. Assuming ideal transition.
+    WARNING (VACOMP-1115): "/tmp/sar_diff_va/sar_diff_phase.va", near line 138:
+        The compiler found no rise and fall times for the transition and no
+        `default_transition directive. Assuming ideal transition.
+    WARNING (VACOMP-1115): "/tmp/sar_diff_va/sar_diff_phase.va", near line 138:
+        The compiler found no rise and fall times for the transition and no
+        `default_transition directive. Assuming ideal transition.
+    WARNING (VACOMP-1115): "/tmp/sar_diff_va/sar_diff_phase.va", near line 138:
+        The compiler found no rise and fall times for the transition and no
+        `default_transition directive. Assuming ideal transition.
+        Further occurrences of this warning will be suppressed.
+
+Installed compiled interface for sar_diff_phase.
+Installed compiled interface for cdac_diff_ideal_va.
+
+Notice from spectre during topology check.
+    Only one connection to the following 15 nodes:
+        vdd
+        vss
+        dac_b_bar0
+        dac_b_bar1
+        dac_b_bar2
+        Further occurrences of this notice will be suppressed.
+
+
+Circuit inventory:
+              nodes 34
+          capacitor 2     
+ cdac_diff_ideal_va 1     
+diff_sine_source_va 1     
+           resistor 2     
+     sar_diff_phase 1     
+            vsource 4     
+
+
+Notice from spectre.
+    1 notice suppressed.
+Warning from spectre.
+    WARNING (SPECTRE-6006): 125 warnings suppressed.
+
+Time for parsing: CPU = 514.922 ms, elapsed = 593.36 ms.
+Time accumulated: CPU = 525.919 ms, elapsed = 593.905 ms.
+Peak virtual memory used = 563 Mbytes.
+
+
+**************************************************
+Transient Analysis `tran': time = (0 s -> 2.56 us)
+**************************************************
+Important parameter values:
+    start = 0 s
+    outputstart = 0 s
+    stop = 2.56 us
+    step = 1 ps
+    maxstep = 10 ps
+    ic = all
+    skipdc = no
+    reltol = 10e-03
+    abstol(I) = 1 pA
+    abstol(V) = 1 uV
+    temp = 27 C
+    tnom = 27 C
+    tempeffects = all
+    errpreset = liberal
+    method = trapgear2
+    lteratio = 3.5
+    relref = sigglobal
+    cmin = 0 F
+    gmin = 1 pS
+
+......9......8......7......6......5......4......3......2......1......0
+Number of accepted tran steps =             258825
+Initial condition solution time: CPU = 0 s, elapsed = 584.126 us.
+Intrinsic tran analysis time:    CPU = 13.9059 s, elapsed = 13.9126 s.
+Total time required for tran analysis `tran': CPU = 13.9149 s, elapsed =
+        13.9223 s.
+Time accumulated: CPU = 14.4518 s, elapsed = 14.5276 s.
+Peak virtual memory used = 563 Mbytes.
+
+
+Aggregate audit (10:33:12 PM, Sun Mar 15, 2026):
+Time used: CPU = 14.5 s, elapsed = 14.5 s, util. = 99.3%.
+Time spent in licensing: elapsed = 141 ms.
+Virtual memory used = 563 Mbytes.
+spectre completes with 0 errors, 131 warnings, and 2 notices.

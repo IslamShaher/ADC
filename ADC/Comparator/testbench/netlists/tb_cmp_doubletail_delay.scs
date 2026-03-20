@@ -1,0 +1,85 @@
+// Testbench: Double-tail dynamic comparator delay / basic functionality
+// Purpose: transient simulation to measure decision time vs input overdrive.
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_lvt
+
+// Comparator subcircuit definition (double-tail dynamic comparator)
+// Basic sizing (tune later against papers / measurements)
+// Note: pch_25 requires l >= 0.3u, so use appropriate values
+parameters w_in=2u   l_in=60n      // input pair (nch_lvt)
+parameters w_tail=4u l_tail=60n    // tail devices (nch_lvt)
+parameters w_latch=0.9u l_latch=0.3u  // latch pMOS (pch_25) - match CDAC constraints
+parameters w_pc=0.9u l_pc=0.3u     // precharge/reset devices (pch_25) - match CDAC constraints
+
+subckt cmp_doubletail (inp inn clk vdd vss outp outn)
+
+// Internal nodes: fn, fp, clkb, tail1, tail2 (auto-declared by Spectre)
+
+// Local inverter for clkb (small buffer)
+MCLKB1 (clkb clk vdd vdd) pch_25 l=l_pc w=w_pc m=1
+MCLKB2 (clkb clk vss vss) nch_lvt l=l_pc w=w_pc m=1
+
+// First stage differential pair (M1/M2) with tail Mtail1
+// When clk=1 -> evaluation; clk=0 -> precharge/reset
+M1 (fn inp tail1 vss) nch_lvt l=l_in w=w_in m=1
+M2 (fp inn tail1 vss) nch_lvt l=l_in w=w_in m=1
+// Tail device connects common source to vss, gated by clk
+MTAIL1 (tail1 clk vss vss) nch_lvt l=l_tail w=w_tail m=1
+
+// Precharge devices for fn/fp (pull-up to vdd when clk=0)
+MPC_FN (fn clkb vdd vdd) pch_25 l=l_pc w=w_pc m=1
+MPC_FP (fp clkb vdd vdd) pch_25 l=l_pc w=w_pc m=1
+
+// Second stage latch: cross-coupled inverters with tail MTAIL2
+// pMOS load (precharge / latch)
+M5P (outp fn vdd vdd) pch_25 l=l_latch w=w_latch m=1
+M6P (outn fp vdd vdd) pch_25 l=l_latch w=w_latch m=1
+
+// nMOS latch pair (cross-coupled)
+M5N (outp outn tail2 vss) nch_lvt l=l_latch w=w_latch m=1
+M6N (outn outp tail2 vss) nch_lvt l=l_latch w=w_latch m=1
+// Tail for second stage, gated by clk (regeneration when clk=1)
+MTAIL2 (tail2 clk vss vss) nch_lvt l=l_tail w=w_tail m=1
+
+// Output precharge (optional small pMOS to vdd when clk=0)
+MPC_OP (outp clkb vdd vdd) pch_25 l=l_pc w=w_pc m=1
+MPC_ON (outn clkb vdd vdd) pch_25 l=l_pc w=w_pc m=1
+
+ends cmp_doubletail
+
+// Global supplies
+parameters vdd=1.0 vss=0.0 vcm=0.5
+
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Clock: simple rail-to-rail pulse
+// Evaluation when clk=1, reset when clk=0
+VCLK (clk 0) vsource type=pulse val0=0 val1=vdd period=2n width=1n rise=20p fall=20p delay=0
+
+// Differential input: small overdrive step around vcm.
+// Use piecewise PWL to apply a step at 0.5 ns so we can measure decision time.
+parameters vstep=5m
+
+VINP (inp 0) vsource type=pwl wave=[0 vcm 0.5n vcm 0.6n (vcm+vstep) 2n (vcm+vstep)]
+VINN (inn 0) vsource type=pwl wave=[0 vcm 0.5n vcm 0.6n (vcm-vstep) 2n (vcm-vstep)]
+
+// Instantiate comparator
+XU_CMP (inp inn clk vdd vss outp outn) cmp_doubletail
+
+// Output load (small cap to emulate next-stage input)
+CLOAD_P (outp 0) capacitor c=5f
+CLOAD_N (outn 0) capacitor c=5f
+
+// Analysis
+tran tran stop=2n step=1p
+
+// Save key nodes
+save inp inn outp outn clk
+

@@ -1,0 +1,57 @@
+// Reference Buffer Crosstalk Testbench
+// Purpose: Measure crosstalk between channels
+// Target: < -80 dB crosstalk
+// Method: Apply signal to one channel, measure coupling to others
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include reference buffer subcircuits (local files copied to /tmp on VM)
+include "refbuf_master.cir"
+include "refbuf_channel.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vref_in=0.75
+parameters w_master=10u l_master=600n w_channel=10u l_channel=600n fing_channel=10
+parameters ibias_master=2m ibias_channel=2m
+parameters cload=50p
+parameters v_signal=0.01  // 10 mV signal on channel 0
+
+// Supply
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+VREF_IN (vref_in 0) vsource dc=vref_in type=dc
+
+// Master Buffer (subcircuit)
+XREF_MASTER (vref_master vref_in vdd vss) refbuf_master
+
+// Channel 0 (with signal) - per-channel buffer subcircuit
+XREF_CH0 (vref_ch0 vref_master vdd vss) refbuf_channel \
+    w_ch=w_channel l_ch=l_channel fing_ch=fing_channel ibias_ch=ibias_channel
+C_LOAD_CH0 (vref_ch0 0) capacitor c=cload
+C_DECOUPLE_CH0 (vref_ch0 0) capacitor c=5p  // MAX 5pF as requested
+
+// Signal on channel 0 (AC signal)
+VSIG_CH0 (vref_ch0 vref_ch0_clean) vsource type=sine dc=0 ampl=v_signal freq=1Meg
+VREF_CH0_CLEAN (vref_ch0_clean 0) vsource dc=vref_in type=dc
+
+// Channel 1 (measure crosstalk here) - per-channel buffer subcircuit
+XREF_CH1 (vref_ch1 vref_master vdd vss) refbuf_channel \
+    w_ch=w_channel l_ch=l_channel fing_ch=fing_channel ibias_ch=ibias_channel
+C_LOAD_CH1 (vref_ch1 0) capacitor c=cload
+C_DECOUPLE_CH1 (vref_ch1 0) capacitor c=5p  // MAX 5pF as requested
+
+// Measurement
+R_MEAS_CH0 (vref_ch0 0) resistor r=1Meg
+R_MEAS_CH1 (vref_ch1 0) resistor r=1Meg
+
+// Analysis: AC analysis for crosstalk
+ac ac start=1k stop=100Meg dec=100
+
+// Save outputs
+save vref_in vref_master vref_ch0 vref_ch1
+save MN_CH0:ids MN_CH1:ids

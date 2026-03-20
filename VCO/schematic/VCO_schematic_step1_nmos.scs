@@ -1,0 +1,18 @@
+// Incremental restore step-1:
+// Replace NMOS differential pair with kit transistors.
+// Keep PMOS side as saturating VCCS to preserve startup margin.
+
+parameters l_nr=2 w=10u sp=3u gd=10u
+parameters var_c=34f
+parameters w_nmos=1u l_nmos=65n m_nmos=10
+parameters gm_p=8m Imax_p=1m
+
+XGMC_P (voutp voutn vdd 0) vco_crosscoupled_gm_va gm=gm_p Imax=Imax_p zero_min=1 en_p=1 en_n=0
+MN1 (voutp voutn 0 0) nch l=l_nmos w=w_nmos m=m_nmos sa=230n sb=230n sca=0 scb=0 scc=0
+MN2 (voutn voutp 0 0) nch l=l_nmos w=w_nmos m=m_nmos sa=230n sb=230n sca=0 scb=0 scc=0
+
+L_TANK (voutp voutn vcm) spiral_sym_mu_a nr=l_nr rad=70u w=w spacing=sp gdis=gd
+C_FIXED1 (voutp vcm 0) crtmom nv=1 nh=1 w=0.08u s=0.08u mf=1
+C_FIXED2 (voutn vcm 0) crtmom nv=1 nh=1 w=0.08u s=0.08u mf=1
+VAR1 (voutp vcm) capacitor c=var_c
+VAR2 (voutn vcm) capacitor c=var_c

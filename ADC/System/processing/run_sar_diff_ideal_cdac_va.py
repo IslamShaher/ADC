@@ -1,0 +1,1 @@
+keep doing this in foreground mode (cycle-by-cycle) and keep updating coord/sar_live/manager_to_worker.md

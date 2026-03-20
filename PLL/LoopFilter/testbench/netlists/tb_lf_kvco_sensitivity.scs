@@ -1,0 +1,19 @@
+// Loop Filter KVCO Sensitivity - Tier 4 Testbench
+// Purpose: Verify loop PM and BW across KVCO corners (50, 80, 150 MHz/V)
+// Target: PM ≥45°; BW in 0.5–3 MHz
+// Method: LF AC for Z(s); verify script computes PM/BW from design equations
+// Circuit: PLL/LoopFilter/circuit/lf_passive.scs
+
+simulator lang=spectre
+
+include "lf_passive.scs"
+
+parameters c1=20p c2=2p r1=16k ac_amp=1m vdc=0
+
+// AC drive from voltage source: mag=ac_amp, dc=vdc
+VDRV (vtune 0) vsource dc=vdc mag=ac_amp type=dc
+X1 (vtune 0) lf_passive r1=r1 c1=c1 c2=c2
+
+ac ac start=1 stop=20Meg dec=50
+
+save vtune VDRV:p

@@ -1,0 +1,103 @@
+// Bootstrapped Sampling Switch Transient Testbench
+// Purpose: Verify R_on, settling, and gate-boost behavior for 1 V, 12-bit, 320 MHz spec
+//          Using first-stage sampling switch with passive CS and simple load.
+//
+// Style matches CDAC/PA testbenches to run on remote VM with spectre.
+
+simulator lang=spectre
+
+// Include PDK models (same stack as CDAC testbenches, to access nch_lvt, etc.)
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rtmom
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_lvt
+
+// Global parameters
+parameters vdd=1.0 vss=0.0
+parameters vcm=0.5  // nominal common-mode
+
+// First-stage sampling capacitor and load
+// Target CS ≈ 0.4 pF (per sampling branch)
+parameters c_samp=0.4p
+parameters c_load=0.1p  // small extra load (e.g. buffer + wiring)
+
+// Switch sizing targets (see sampling_scheme_16ch_TISAR.md)
+// Aim: R_on ≲ 60–80 Ω at VGS,boost ≈ 1.5–1.8 V for 12-bit accuracy at 320 MHz.
+parameters w_sw=12u l_sw=60n   // main NMOS pass device (nch_lvt)
+parameters w_pchg=2u l_pchg=60n  // precharge PMOS in bootstrap cell
+parameters w_dis=1u l_dis=60n    // discharge NMOS in bootstrap cell
+parameters c_boot=150f           // bootstrap capacitor
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Input source: step from 0 -> 1 V to test tracking and settling
+// Step occurs slightly after t=0 to allow bias to settle.
+VIN (vin 0) vsource type=pulse val0=0 val1=1.0 delay=0.5n rise=5p fall=5p \
+    width=4.5n period=10n
+
+// Sampling clock: rising edge turns ON the bootstrapped switch
+// 50% duty, modest period to observe on/off behavior.
+VCLK (vclk 0) vsource type=pulse val0=0 val1=vdd delay=0.2n rise=5p fall=5p \
+    width=2.5n period=5n
+
+// Bootstrapped sampling switch subcircuit
+// Node order: vin vout vclk vdd vss
+subckt boot_sw vin vout clk vdd vss
+// Internal gate node of main pass device
+nodeset vgate=vdd
+
+// Main pass NMOS (nch_lvt). Pin order: (drain gate source bulk)
+// Allow vin/vout to swap roles; we connect bulk to vss.
+Msw (vout vgate vin vss) nch_lvt l=l_sw w=w_sw m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Bootstrap capacitor: between internal gate node and clock
+CBOOT (vgate clk) capacitor c=c_boot
+
+// Precharge PMOS: precharges vgate to vdd when clk is low
+// When clk=0 → Mp_on → vgate ≈ vdd; when clk=1 → Mp_off
+MP_PRE (vgate clk vdd vdd) pch_lvt l=l_pchg w=w_pchg m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Discharge NMOS: gently pulls vgate toward vss after sampling window
+// (helps reset the bootstrap between cycles)
+MN_DIS (vgate clk vss vss) nch_lvt l=l_dis w=w_dis m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+// Simple clamp: limits vgate to approximately vdd + Vth(clamp)
+// NOTE: Use same device class as main switch (nch_lvt) to avoid model range issues.
+// Diode-connected NMOS from vgate to vdd
+MN_CLAMP (vgate vgate vdd vdd) nch_lvt l=l_sw w=(w_sw/4) m=1 \
+    sa=230.0n sb=230.0n sca=0 scb=0 scc=0
+
+ends boot_sw
+
+// Testbench instantiation
+// First-stage sampling cap and small load on vout
+CSAMP (vout 0) capacitor c=c_samp
+CLOAD (vout 0) capacitor c=c_load
+
+// Instance of bootstrapped switch
+XSW (vin vout vclk vdd vss) boot_sw
+
+// Initial conditions (optional)
+ic vout=vcm
+
+// DC operating point (sanity check before transient)
+dcOp dc
+
+// Transient analysis
+// Observe:
+//  - vout tracking vin when clk high
+//  - vgate boosting above vdd
+//  - R_on and settling to <0.5 LSB for 12-bit (qualitative via waveforms)
+tran tran stop=10n start=0 step=0.5p
+
+// Save key nodes and device currents
+save vin vout vclk XSW:vgate vdd
+save XSW.Msw:ids XSW.Msw:vgs XSW.Msw:vds
+save XSW.MP_PRE:ids XSW.MN_DIS:ids
+

@@ -1,0 +1,11 @@
+// Ideal Charge Pump - behavioral model
+// Version 1.0 - swap for real CP when transistor design exists
+// Pins: cp_out, vdd, gnd
+// Params: icp, rout (output impedance)
+
+simulator lang=spectre
+
+subckt cp_ideal cp_out vdd gnd icp=100u rout=2Meg
+    I_CP (vdd cp_out) isource dc=icp type=dc
+    R_OUT (cp_out gnd) resistor r=rout
+ends cp_ideal

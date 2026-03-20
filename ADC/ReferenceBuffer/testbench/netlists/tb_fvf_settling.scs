@@ -1,0 +1,58 @@
+// FVF Settling Time Testbench
+// Purpose: Measure settling time after load current step (simulating CDAC switching)
+// Target: < 1 ns settling to 0.1% accuracy
+// Method: Apply load current step (0 → 20 mA), measure output settling
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include FVF subcircuit
+include "fvf_only.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vin_dc=0.06
+// Target: VOUT = 0.7V ± 30mV
+// Found via DC sweep: VIN_DC = 0.06V gives VOUT = 0.7241V ✅
+parameters w_pmos=600u l_pmos=2.0u ibias=1.5m w_m3=800u l_m3=2.0u
+parameters cload=50p  // CDAC + routing capacitance (from design doc)
+parameters cdecap=5p  // Local decoupling capacitor (MAX 5pF as requested)
+parameters iload_min=0 iload_max=20m  // Load current: 0 to 20 mA (CDAC switching spike)
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Input: DC reference
+VIN (vin 0) vsource dc=vin_dc type=dc
+
+// Flipped Voltage Follower
+XFVF (vout vin vdd vss) fvf_only \
+    w_pmos=w_pmos l_pmos=l_pmos ibias=ibias
+
+// Load capacitance (CDAC + routing)
+C_LOAD (vout 0) capacitor c=cload
+
+// Local decoupling capacitor (CRITICAL for fast settling)
+// Provides charge reservoir for initial current spike
+C_DECOUPLE (vout 0) capacitor c=cdecap
+
+// Load current (step from 0 to 20 mA, simulating CDAC switching)
+// Fast rise time: 10 ps (very fast step)
+ILOAD (vout 0) isource type=pulse val0=iload_min val1=iload_max \
+    period=20n width=10n rise=10p fall=10p
+
+// Measurement resistor
+R_MEAS (vout 0) resistor r=1Meg
+
+// Analysis: Transient to measure settling
+// High resolution: 1 ps step for accurate settling measurement
+// Extended time to capture full settling
+tran tran stop=10n start=0 step=1p
+
+// Save outputs
+save vin vout vy
+save ILOAD:ids XFVF.M2:ids XFVF.M3:ids

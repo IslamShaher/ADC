@@ -1,0 +1,46 @@
+=== Extracted Metrics ===
+power_mw: 36.0
+freq_ghz: 3.4
+tech_node: 90nm
+
+=== First 2000 chars of text (for manual review) ===
+1730 IEEEJOURNALOFSOLID-STATECIRCUITS,VOL.48,NO.7,JULY2013
+Highly Efficient Class-C CMOS VCOs, Including a
+Comparison With Class-B VCOs
+LucaFanori, Member, IEEE, and Pietro Andreani, Member, IEEE
+Abstract—Thispaperpresentstwoclass-CCMOSVCOswitha
+dynamicbiasofthecoretransistors,whichmaximizestheoscilla-
+tionamplitudewithoutcompromisingtherobustnessoftheoscil-
+lationstart-up,therebybreakingthemostseveretrade-offinthe
+originalclass-Ctopology.
+An analysis of several different oscillators, starting with the
+commonclass-Barchitectureandarrivingtotheproposedclass-C
+design,showsthatthelatterexhibitsafigure-of-merit(FoM)that
+isclosesttotheidealFoMallowedbytheintegrationtechnology.
+The class-C VCOs have been implemented in a 90 nm CMOS
+process with a thick top metal layer. They are tunable between
+3.4GHzand4.5GHz,coveringatuningrangeof28%.Drawing
+5.5mAfrom1.2V,thephasenoiseislowerthan 152dBc/Hzat
+a20MHzoffsetfroma4GHzcarrier.TheresultingFoMis191
+dBc/Hz,andvarieslessthan1dBacrossthetuningrange.
+IndexTerms—Class-C,CMOS,dynamic-bias,lowphasenoise,
+start-up,VCO.
+I. INTRODUCTION
+C OMBINING high spectral purity and low power con-
+sumptionisstilloneofthemostchallengingtargetsinthe
+designofLCvoltagecontrolledoscillators(VCOs),especially
+Fig.1. (a)Traditionalclass-BVCO;(b)class-CVCO.
+for GSM/WCDMA/LTE frequency synthesizers, where phase
+noise requirements are exacting and the oscillator turns out to
+theidealperformancethatthetechnologywouldallow.Inpar-
+beoneofthemostpowerhungryblocksinthetransceiver[1],
+ticular, the noise from the current source and the poorer
+[2]. The growing request to extend the battery life in modern
+power efficiency of real designs deteriorate the lowest achiev-
+smart phones has encouraged an intense research to improve
+able phase noise by several dB, motivating the study of new
+the design of fully integrated wideband VCOs, which has
+architectures.
+resultedinadeeperknowledgeofthephasenoisemechanisms
+Theuseofanoisefilter[4]decoupling fromtheoscillator
+limitingthei

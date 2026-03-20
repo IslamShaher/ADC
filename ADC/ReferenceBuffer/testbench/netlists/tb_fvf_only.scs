@@ -1,0 +1,63 @@
+// Testbench for Flipped Voltage Follower (FVF) - Figure 2b
+// From: "A New Low-Voltage CMOS Unity-Gain Buffer" (ISCAS 2006)
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include FVF subcircuit
+include "fvf_only.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vin_dc=0.06 vin_ac=1m
+// Target: VOUT = 0.7V ± 30mV (0.67V to 0.73V)
+// Found via DC sweep: VIN_DC = 0.06V gives VOUT = 0.7241V ✅
+// Target: VOUT = 0.7V ± 30mV (0.67V to 0.73V)
+// Decreasing VIN_DC to find value that gives VOUT ≈ 0.7V
+parameters w_pmos=600u l_pmos=2.0u ibias=1.5m w_m3=800u l_m3=2.0u
+parameters cload=18p  // From paper: 18pF including pads and probes
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Input: DC + AC for small-signal analysis
+// Use single source with both DC and AC (like PSRR testbench)
+VIN (vin 0) vsource dc=vin_dc type=dc ac=vin_ac
+
+// Flipped Voltage Follower
+XFVF (vout vin vdd vss) fvf_only \
+    w_pmos=w_pmos l_pmos=l_pmos ibias=ibias w_m3=w_m3 l_m3=l_m3
+
+// Load capacitance
+C_LOAD (vout 0) capacitor c=cload
+
+// Measurement resistor
+R_MEAS (vout 0) resistor r=1Meg
+
+// DC Analysis: Transfer characteristic and operating point
+// Sweep VIN to find value that gives VOUT = 0.7V ± 30mV
+dc dc dev=VIN param=dc start=0.05 stop=0.5 step=0.01
+
+// AC Analysis: Frequency response
+ac ac start=1k stop=100Meg dec=100
+
+// Transient Analysis: Step response
+tran tran stop=10u
+
+// Save key nodes
+save vin vout vy
+
+// Save device operating point parameters for biasing check
+// M2: PMOS source follower
+save XFVF.M2:vds XFVF.M2:vgs XFVF.M2:vbs XFVF.M2:vdsat XFVF.M2:vsat
+save XFVF.M2:gm XFVF.M2:gds XFVF.M2:gmb XFVF.M2:ids
+save XFVF.M2:vd XFVF.M2:vs XFVF.M2:vg XFVF.M2:vb
+
+// M3: PMOS device
+save XFVF.M3:vds XFVF.M3:vgs XFVF.M3:vbs XFVF.M3:vdsat XFVF.M3:vsat
+save XFVF.M3:gm XFVF.M3:gds XFVF.M3:gmb XFVF.M3:ids
+save XFVF.M3:vd XFVF.M3:vs XFVF.M3:vg XFVF.M3:vb

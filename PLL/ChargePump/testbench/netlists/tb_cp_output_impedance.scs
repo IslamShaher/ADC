@@ -1,0 +1,25 @@
+// Charge Pump Output Impedance - Tier 1 Connectivity Testbench
+// Purpose: Verify CP output node connected; measure Rout
+// Target: Rout > 1 MOhm at DC; high-Z at low freq; no accidental short
+// Uses ideal current source || Rout (Norton equivalent)
+
+simulator lang=spectre
+
+// No PDK required - ideal Spectre primitives
+// (Add PDK include + charge_pump subcircuit when transistor design exists)
+
+parameters icp=100u rout=2Meg
+parameters vac=1
+
+// Ideal CP: current source with output impedance Rout
+VDD (vdd 0) vsource dc=1.0 type=dc
+I_CP (vdd vtune) isource dc=icp type=dc
+
+// AC magnitude: ac=vac (1V); Z=1/I. Spectre 7.1 may ignore ac; try mag=vac if supported
+VAC (vtune 0) vsource dc=0.75 ac=vac mag=vac type=dc
+R_OUT (vtune 0) resistor r=rout
+
+// AC analysis: Z = V(vtune)/I(VAC); with ac=1, Z = 1/|I_VAC|
+ac ac start=100 stop=100Meg dec=50
+
+save vtune

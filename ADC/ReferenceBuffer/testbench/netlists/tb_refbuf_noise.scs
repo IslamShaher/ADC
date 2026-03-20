@@ -1,0 +1,55 @@
+// Reference Buffer Noise Testbench
+// Purpose: Measure reference buffer output noise
+// Target: < 100 µV rms total (1-100 MHz bandwidth)
+// Architecture: Master buffer + per-channel buffer
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include reference buffer subcircuits (local files copied to /tmp on VM)
+include "refbuf_master.cir"
+include "refbuf_channel.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vref_in=0.75
+parameters w_master=10u l_master=600n w_channel=10u l_channel=600n fing_channel=10
+parameters ibias_master=2m ibias_channel=2m
+parameters cload=50p  // Load capacitance (CDAC + routing)
+
+// Supply
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Input reference
+VREF_IN (vref_in 0) vsource dc=vref_in type=dc
+
+// Master Reference Buffer (subcircuit)
+XREF_MASTER (vref_master vref_in vdd vss) refbuf_master
+
+// Per-Channel Buffer (subcircuit: source follower + bias)
+XREF_CH (vref_channel vref_master vdd vss) refbuf_channel \
+    w_ch=w_channel l_ch=l_channel fing_ch=fing_channel ibias_ch=ibias_channel
+
+// Load capacitance (CDAC + routing)
+C_LOAD (vref_channel 0) capacitor c=cload
+
+// Decoupling capacitor
+C_DECOUPLE (vref_channel 0) capacitor c=5p  // MAX 5pF as requested
+
+// Measurement resistor
+R_MEAS (vref_channel 0) resistor r=1Meg
+
+// Analysis: Transient for noise measurement
+tran tran stop=10u start=0 step=10p
+
+// Noise analysis (frequency domain)
+// NOTE: Disabled for now because this Spectre version expects legacy noise syntax
+//noise noise start=1k stop=100M dec=1000 output=vref_channel input=VREF_IN
+
+// Save outputs
+save vref_in vref_master vref_channel
+save MN_CH:ids

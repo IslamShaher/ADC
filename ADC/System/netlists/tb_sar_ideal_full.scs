@@ -1,0 +1,28 @@
+// Fully IDEAL SAR - no CDAC, ideal residual. Target 9+ ENOB.
+simulator lang=spectre
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+ahdl_include "../veriloga/sar_ideal_full.va"
+
+parameters vdd=1.0 vss=0.0 fs=50e6 fin=11.0/128.0*50e6
+parameters vin_amp=0.2 vin_dc=0.5 vref_ideal=0.9
+
+VDD (vdd 0) vsource dc=vdd
+VSS (vss 0) vsource dc=vss
+VCLK (clk 0) vsource type=pulse val0=0 val1=vdd period=1/fs rise=10p fall=10p width=0.5/fs
+VIN (vin 0) vsource type=sine dc=vin_dc ampl=vin_amp freq=fin phase=0
+VREF (vref 0) vsource dc=vref_ideal
+
+XSAR (clk vin vref v_top sample_sw \
+  dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11 \
+  dac_b_bar0 dac_b_bar1 dac_b_bar2 dac_b_bar3 dac_b_bar4 dac_b_bar5 \
+  dac_b_bar6 dac_b_bar7 dac_b_bar8 dac_b_bar9 dac_b_bar10 dac_b_bar11 \
+  code_out) sar_ideal_full Vdd=vdd T_sample=1/fs
+
+R_MEAS (v_top 0) resistor r=1Meg
+
+tran tran stop=128/fs start=0 step=1p
+save vin v_top vref sample_sw code_out clk
+save dac_b0 dac_b1 dac_b2 dac_b3 dac_b4 dac_b5 dac_b6 dac_b7 dac_b8 dac_b9 dac_b10 dac_b11

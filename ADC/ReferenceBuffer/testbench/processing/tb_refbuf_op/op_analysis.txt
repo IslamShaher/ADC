@@ -1,0 +1,44 @@
+Reference Buffer Operating Point Analysis
+======================================================================
+
+MN_CH (Source Follower (Main buffer)):
+  vds: 0.6729 V
+  vgs: 0.4239 V
+  vdsat: 0.1078 V
+  gm: 1.1645 mS
+  gds: 15.5385 µS
+  ids: 81.13 µA
+  gm/gds: 74.94
+
+MN_BIAS (Current Sink (Bottom of cascode)):
+  vds: 0.0253 V
+  vgs: 0.9560 V
+  vdsat: 0.5517 V
+  gm: 0.0868 mS
+  gds: 3240.8900 µS
+  ids: 81.05 µA
+  gm/gds: 0.03
+  ⚠️  WARNING: gm/gds < 10
+
+MN_CASCODE (Cascode Device (Top of cascode)):
+  vds: 0.3018 V
+  vgs: 0.4747 V
+  vdsat: 0.1579 V
+  gm: 0.8040 mS
+  gds: 22.8475 µS
+  ids: 80.82 µA
+  gm/gds: 35.19
+
+MN_BIAS_REF (Bias Reference (Diode-connected)):
+  vds: 0.9560 V
+  vgs: 0.9560 V
+  vdsat: 0.5467 V
+  gm: 2.5229 mS
+  gds: 103.9410 µS
+  ids: 999.42 µA
+  gm/gds: 24.27
+
+
+Issues Found:
+  MN_BIAS: VDS too close to VDSAT
+    Fix: Increase VDS by increasing bias current or adjusting sizing

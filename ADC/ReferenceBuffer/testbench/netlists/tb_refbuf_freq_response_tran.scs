@@ -1,0 +1,52 @@
+// Reference Buffer Frequency Response via Transient Analysis
+// Purpose: Measure AC gain, 1dB and 3dB cutoff frequencies using transient analysis
+// Method: Apply sine wave input, measure output amplitude vs frequency
+//
+// This is an alternative to AC analysis when AC excitation doesn't work in older Spectre
+
+simulator lang=spectre
+
+// Include PDK models
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_25
+include "/home/eslam/Desktop/folder4/abc/tsmcN65/../models/spectre/crn65gplus_2d5_lk_v1d0.scs" section=tt_rfmos_25
+
+// Include reference buffer subcircuits
+include "refbuf_master.cir"
+include "refbuf_channel.cir"
+
+// Parameters
+parameters vdd=1.0 vss=0.0 vref_in_dc=0.75 vref_in_ac=1m
+parameters w_master=10u l_master=600n w_channel=20u l_channel=600n fing_channel=20
+parameters ibias_master=2m ibias_channel=1m
+parameters cload=50p
+parameters freq=1Meg  // Frequency for this simulation (will be swept by script)
+
+// Supplies
+VDD (vdd 0) vsource dc=vdd type=dc
+VSS (vss 0) vsource dc=vss type=dc
+
+// Input reference: DC + AC sine wave
+VREF_IN (vref_in 0) vsource dc=vref_in_dc type=sine ampl=vref_in_ac freq=freq
+
+// Master Buffer (subcircuit)
+XREF_MASTER (vref_master vref_in vdd vss) refbuf_master
+
+// Per-Channel Buffer (subcircuit)
+XREF_CH (vref_channel vref_master vdd vss) refbuf_channel \
+    w_ch=w_channel l_ch=l_channel fing_ch=fing_channel ibias_ch=ibias_channel
+
+// Load capacitance (CDAC + routing)
+C_LOAD (vref_channel 0) capacitor c=cload
+
+// Measurement resistor (probe)
+R_MEAS (vref_channel 0) resistor r=1Meg
+
+// Transient analysis: Run for several periods to reach steady state
+// Use 10 periods + 2 periods settling time
+parameters t_period=1/freq
+parameters t_stop=12*t_period
+tran tran stop=t_stop start=2*t_period step=t_period/1000
+
+// Save key nodes
+save vref_in vref_master vref_channel
