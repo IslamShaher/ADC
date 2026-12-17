@@ -1,0 +1,20 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+  errors:
+    # Flutter 3.47+ moves Material to package:material_ui and marks
+    # package:flutter/material.dart as deprecated. The app keeps the classic
+    # import so it still builds on Flutter 3.35+; migrate when the team
+    # standardises on a newer SDK.
+    deprecated_member_use: ignore
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    prefer_final_locals: true
+    always_declare_return_types: true
